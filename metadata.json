@@ -1,0 +1,6 @@
+{
+  "name": "A1 German Exams",
+  "description": "10 GOETHE A1 PRÜFUNG (Start Deutsch 1) Sprechen practice exams with interactive simulation, A4 PDF export, audio playback, and AI feedback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
