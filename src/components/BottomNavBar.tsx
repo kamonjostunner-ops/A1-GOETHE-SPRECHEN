@@ -49,7 +49,7 @@ export const BottomNavBar: React.FC = () => {
   return (
     <nav
       aria-label="Hauptnavigation Unten"
-      className="fixed bottom-0 left-0 right-0 z-40 select-none border-t border-slate-800/90 bg-slate-950/95 text-white backdrop-blur-md shadow-2xl transition-all"
+      className="fixed bottom-0 left-0 right-0 z-40 select-none border-t app-chrome-bottom text-white backdrop-blur-md shadow-2xl transition-all"
     >
       {/* German national tricolor accent bar */}
       <div className="flex h-[2px] w-full">
@@ -74,7 +74,7 @@ export const BottomNavBar: React.FC = () => {
               }`}
             >
               {isActive && (
-                <span className="absolute inset-x-1 sm:inset-x-2 inset-y-0.5 -z-10 rounded-lg bg-blue-950/80 ring-1 ring-amber-500/30" />
+                <span className="absolute inset-x-1 sm:inset-x-2 inset-y-0.5 -z-10 rounded-lg bg-blue-800/80 ring-1 ring-amber-400/40" />
               )}
 
               <div className="relative">

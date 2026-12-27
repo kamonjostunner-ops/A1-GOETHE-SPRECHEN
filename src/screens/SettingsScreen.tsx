@@ -80,7 +80,7 @@ export const SettingsScreen: React.FC = () => {
   const [resetToast, setResetToast] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-28 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen app-page-bg pb-28 dark:text-slate-100">
       <TopNavBar
         title={AppStrings.settingsTitle(lang)}
         subtitle={AppStrings.settingsSubtitle(lang)}

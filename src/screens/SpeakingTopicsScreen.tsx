@@ -27,7 +27,7 @@ export const SpeakingTopicsScreen: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen app-page-bg pb-20 dark:text-slate-100">
       {/* Streamlined low-profile header without heavy top bar */}
       <div className="border-b border-slate-200 bg-white px-4 py-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between">

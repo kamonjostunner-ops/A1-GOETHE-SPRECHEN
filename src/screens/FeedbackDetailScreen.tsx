@@ -25,7 +25,7 @@ export const FeedbackDetailScreen: React.FC = () => {
 
   if (!latestEvaluation) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 dark:text-slate-100">
+      <div className="min-h-screen app-page-bg dark:text-slate-100">
         <TopNavBar showBack />
         <div className="flex h-96 items-center justify-center p-6 text-center text-sm text-slate-500">
           {lang === 'en' ? 'No evaluation data available.' : 'Keine Auswertung vorhanden.'}
@@ -37,7 +37,7 @@ export const FeedbackDetailScreen: React.FC = () => {
   const isPassed = latestEvaluation.percentage >= 60;
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen app-page-bg pb-20 dark:text-slate-100">
       <TopNavBar
         title={AppStrings.resultTitle(lang)}
         subtitle={`${selectedExam.serialNumber} • GOETHE A1 PRÜFUNG`}

@@ -166,7 +166,7 @@ export const DownloadScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-28 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen app-page-bg pb-28 dark:text-slate-100">
       <TopNavBar
         title={AppStrings.downloadTitle(lang)}
         subtitle={AppStrings.downloadSubtitle(lang)}

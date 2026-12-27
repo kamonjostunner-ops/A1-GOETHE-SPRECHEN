@@ -1,10 +1,207 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Default: Emerald Forest (Black Forest Green & Fresh Mint) */
+:root,
+:root[data-color-theme="emerald_forest"] {
+  --color-blue-50: #ecfdf5;
+  --color-blue-100: #d1fae5;
+  --color-blue-200: #a7f3d0;
+  --color-blue-300: #6ee7b7;
+  --color-blue-400: #34d399;
+  --color-blue-500: #10b981;
+  --color-blue-600: #059669;
+  --color-blue-700: #047857;
+  --color-blue-800: #065f46;
+  --color-blue-900: #064e3b;
+  --color-blue-950: #022c22;
+
+  --color-indigo-50: #f0fdfa;
+  --color-indigo-100: #ccfbf1;
+  --color-indigo-200: #99f6e4;
+  --color-indigo-300: #5eead4;
+  --color-indigo-400: #2dd4bf;
+  --color-indigo-500: #14b8a6;
+  --color-indigo-600: #0d9488;
+  --color-indigo-700: #0f766e;
+  --color-indigo-800: #115e59;
+  --color-indigo-900: #134e4a;
+  --color-indigo-950: #042f2e;
+
+  --app-surface-tint: #f2f9f5;
+  --app-surface-dark: #031510;
+  --app-chrome-bg: #052e22;
+  --app-chrome-bg-glass: rgba(3, 28, 21, 0.96);
+  --app-chrome-border: rgba(16, 185, 129, 0.22);
+  --app-chrome-hover: #064e3b;
+  --app-hero-mid: #053d2e;
+  --app-accent: #34d399;
+  --app-accent-strong: #10b981;
+  --app-accent-ink: #022c22;
+}
+
+/* Goethe Classic (Academic Navy & Imperial Gold) */
+:root[data-color-theme="goethe_classic"] {
+  --app-surface-tint: #f8fafc;
+  --app-surface-dark: #020617;
+  --app-chrome-bg: #0f172a;
+  --app-chrome-bg-glass: rgba(2, 6, 23, 0.95);
+  --app-chrome-border: rgba(30, 41, 59, 0.9);
+  --app-chrome-hover: #334155;
+  --app-hero-mid: #0f172a;
+  --app-accent: #f59e0b;
+  --app-accent-strong: #d97706;
+  --app-accent-ink: #020617;
+}
+
+/* Burgundy Velvet (Bordeaux Crimson & Warm Rose) */
+:root[data-color-theme="burgundy_velvet"] {
+  --color-blue-50: #fff1f2;
+  --color-blue-100: #ffe4e6;
+  --color-blue-200: #fecdd3;
+  --color-blue-300: #fda4af;
+  --color-blue-400: #fb7185;
+  --color-blue-500: #f43f5e;
+  --color-blue-600: #e11d48;
+  --color-blue-700: #be123c;
+  --color-blue-800: #9f1239;
+  --color-blue-900: #881337;
+  --color-blue-950: #4c0519;
+
+  --color-indigo-50: #fef2f2;
+  --color-indigo-100: #fee2e2;
+  --color-indigo-200: #fecaca;
+  --color-indigo-300: #fca5a5;
+  --color-indigo-400: #f87171;
+  --color-indigo-500: #ef4444;
+  --color-indigo-600: #dc2626;
+  --color-indigo-700: #b91c1c;
+  --color-indigo-800: #991b1b;
+  --color-indigo-900: #7f1d1d;
+  --color-indigo-950: #450a0a;
+
+  --app-surface-tint: #fcf5f6;
+  --app-surface-dark: #18050a;
+  --app-chrome-bg: #3b0816;
+  --app-chrome-bg-glass: rgba(38, 5, 14, 0.96);
+  --app-chrome-border: rgba(244, 63, 94, 0.24);
+  --app-chrome-hover: #881337;
+  --app-hero-mid: #5c0c22;
+  --app-accent: #fb7185;
+  --app-accent-strong: #f43f5e;
+  --app-accent-ink: #4c0519;
+}
+
+/* Nordic Ocean (Deep Baltic Teal & Sky Cyan) */
+:root[data-color-theme="nordic_teal"] {
+  --color-blue-50: #ecfeff;
+  --color-blue-100: #cffafe;
+  --color-blue-200: #a5f3fc;
+  --color-blue-300: #67e8f9;
+  --color-blue-400: #22d3ee;
+  --color-blue-500: #06b6d4;
+  --color-blue-600: #0891b2;
+  --color-blue-700: #0e7490;
+  --color-blue-800: #155e75;
+  --color-blue-900: #164e63;
+  --color-blue-950: #083344;
+
+  --color-indigo-50: #f0f9ff;
+  --color-indigo-100: #e0f2fe;
+  --color-indigo-200: #bae6fd;
+  --color-indigo-300: #7dd3fc;
+  --color-indigo-400: #38bdf8;
+  --color-indigo-500: #0ea5e9;
+  --color-indigo-600: #0284c7;
+  --color-indigo-700: #0369a1;
+  --color-indigo-800: #075985;
+  --color-indigo-900: #0c4a6e;
+  --color-indigo-950: #082f49;
+
+  --app-surface-tint: #f1f9fb;
+  --app-surface-dark: #04131a;
+  --app-chrome-bg: #082d3b;
+  --app-chrome-bg-glass: rgba(5, 29, 38, 0.96);
+  --app-chrome-border: rgba(34, 211, 238, 0.22);
+  --app-chrome-hover: #155e75;
+  --app-hero-mid: #0c3d50;
+  --app-accent: #22d3ee;
+  --app-accent-strong: #06b6d4;
+  --app-accent-ink: #083344;
+}
+
+/* Royal Amethyst (Imperial Violet & Purple) */
+:root[data-color-theme="royal_amethyst"] {
+  --color-blue-50: #f5f3ff;
+  --color-blue-100: #ede9fe;
+  --color-blue-200: #ddd6fe;
+  --color-blue-300: #c4b5fd;
+  --color-blue-400: #a78bfa;
+  --color-blue-500: #8b5cf6;
+  --color-blue-600: #7c3aed;
+  --color-blue-700: #6d28d9;
+  --color-blue-800: #5b21b6;
+  --color-blue-900: #4c1d95;
+  --color-blue-950: #2e1065;
+
+  --color-indigo-50: #faf5ff;
+  --color-indigo-100: #f3e8ff;
+  --color-indigo-200: #e9d5ff;
+  --color-indigo-300: #d8b4fe;
+  --color-indigo-400: #c084fc;
+  --color-indigo-500: #a855f7;
+  --color-indigo-600: #9333ea;
+  --color-indigo-700: #7e22ce;
+  --color-indigo-800: #6b21a8;
+  --color-indigo-900: #581c87;
+  --color-indigo-950: #3b0764;
+
+  --app-surface-tint: #f6f3fc;
+  --app-surface-dark: #0e061f;
+  --app-chrome-bg: #231047;
+  --app-chrome-bg-glass: rgba(24, 10, 50, 0.96);
+  --app-chrome-border: rgba(167, 139, 250, 0.24);
+  --app-chrome-hover: #5b21b6;
+  --app-hero-mid: #321668;
+  --app-accent: #a78bfa;
+  --app-accent-strong: #8b5cf6;
+  --app-accent-ink: #2e1065;
+}
+
 @layer base {
   body {
-    @apply antialiased text-slate-900 bg-slate-50 dark:bg-slate-950 dark:text-slate-100;
+    @apply antialiased text-slate-900 dark:text-slate-100;
+    background-color: var(--app-surface-tint);
   }
+  .dark body {
+    background-color: var(--app-surface-dark);
+  }
+}
+
+.app-chrome-top {
+  background-color: var(--app-chrome-bg);
+}
+
+.app-chrome-bottom {
+  background-color: var(--app-chrome-bg-glass);
+  border-color: var(--app-chrome-border);
+}
+
+.app-hero-gradient {
+  background-image: linear-gradient(
+    to right,
+    var(--color-blue-950),
+    var(--app-hero-mid),
+    var(--color-indigo-950)
+  );
+}
+
+.app-page-bg {
+  background-color: var(--app-surface-tint);
+}
+
+.dark .app-page-bg {
+  background-color: var(--app-surface-dark);
 }
 
 @media print {

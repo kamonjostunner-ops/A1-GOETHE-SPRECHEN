@@ -37,7 +37,7 @@ const STORAGE_KEY_EXAM_SETS = 'a1_exam_sets_v2';
 const DEFAULT_SETTINGS: AppExamSettings = {
   appLanguage: 'en',
   themeMode: 'day',
-  colorTheme: 'goethe_classic',
+  colorTheme: 'emerald_forest',
   fontSizeScale: 1.0,
   fontStyleName: 'Default Sans',
   a4MarginMm: 15,
@@ -245,9 +245,14 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const stored = localStorage.getItem('a1_exam_settings_v1');
       if (stored) {
         const parsed = { ...DEFAULT_SETTINGS, ...JSON.parse(stored) };
+        if (!localStorage.getItem('a1_exam_theme_emerald_v1')) {
+          parsed.colorTheme = 'emerald_forest';
+          localStorage.setItem('a1_exam_theme_emerald_v1', '1');
+        }
         audioPlayer.setSpeed(parsed.ttsSpeed || 1.0);
         return parsed;
       }
+      localStorage.setItem('a1_exam_theme_emerald_v1', '1');
       return DEFAULT_SETTINGS;
     } catch {
       return DEFAULT_SETTINGS;

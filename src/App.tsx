@@ -32,6 +32,9 @@ const ExamAppContent: React.FC = () => {
       document.documentElement.classList.remove('dark');
     }
 
+    // Apply active color theme palette
+    document.documentElement.setAttribute('data-color-theme', settings.colorTheme || 'emerald_forest');
+
     // Apply font scale
     document.documentElement.style.fontSize = `${settings.fontSizeScale * 100}%`;
 
@@ -44,7 +47,7 @@ const ExamAppContent: React.FC = () => {
       document.body.style.fontFamily =
         "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
     }
-  }, [settings.themeMode, settings.fontSizeScale, settings.fontStyleName]);
+  }, [settings.themeMode, settings.colorTheme, settings.fontSizeScale, settings.fontStyleName]);
 
   const renderScreen = () => {
     switch (currentScreen) {

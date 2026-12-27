@@ -18,7 +18,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({ title, subtitle, showBack 
   const displaySubtitle = subtitle || AppStrings.appSubtitle(lang);
 
   return (
-    <header className="sticky top-0 z-40 bg-slate-900 text-white shadow-md">
+    <header className="sticky top-0 z-40 app-chrome-top text-white shadow-md">
       {/* German flag 3-stripe bar */}
       <div className="flex h-1.5 w-full">
         <div className="w-1/3 bg-black" />
@@ -32,7 +32,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({ title, subtitle, showBack 
           {showBack || currentScreen !== 'DASHBOARD' ? (
             <button
               onClick={() => navigateTo('DASHBOARD')}
-              className="flex items-center gap-1.5 rounded-lg bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700 hover:text-white"
+              className="flex items-center gap-1.5 rounded-lg bg-blue-900/80 px-2.5 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-blue-800 hover:text-white"
               title={lang === 'en' ? 'Back' : 'Zurück'}
             >
               <ArrowLeft className="h-4 w-4" />
@@ -41,7 +41,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({ title, subtitle, showBack 
           ) : (
             <button
               onClick={() => navigateTo('DASHBOARD')}
-              className="flex items-center gap-2 rounded-lg bg-blue-900/60 p-1.5 text-amber-400 transition hover:bg-blue-800"
+              className="flex items-center gap-2 rounded-lg bg-blue-800/80 p-1.5 text-amber-300 transition hover:bg-blue-700"
               title={AppStrings.navHome(lang)}
             >
               <Home className="h-5 w-5" />
@@ -72,7 +72,7 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({ title, subtitle, showBack 
             <span className="hidden md:inline">{lang === 'en' ? 'Batch Export' : 'Stapel-Export'}</span>
           </button>
 
-          <div className="flex items-center rounded-full border border-amber-500/80 bg-slate-950 p-0.5 text-xs font-bold">
+          <div className="flex items-center rounded-full border border-amber-500/80 bg-blue-950 p-0.5 text-xs font-bold">
             <button
               onClick={() => setLanguage('en')}
               className={`rounded-full px-2.5 py-0.5 transition ${

@@ -29,7 +29,7 @@ export const FormatReplicationScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen app-page-bg pb-20 dark:text-slate-100">
       <TopNavBar
         title={AppStrings.replicatorTitle(lang)}
         subtitle={AppStrings.replicatorSubtitle(lang)}
