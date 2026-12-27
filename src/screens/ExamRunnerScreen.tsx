@@ -414,7 +414,7 @@ export const ExamRunnerScreen: React.FC = () => {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 border border-slate-700 bg-white">
                           {cardsGroup.map((rawCard, cIdx) => {
-                            const { title, code } = parseBildkarteLabel(rawCard);
+                            const { code } = parseBildkarteLabel(rawCard);
                             return (
                               <div
                                 key={cIdx}
@@ -430,16 +430,13 @@ export const ExamRunnerScreen: React.FC = () => {
                                     <span>Kandidatenblätter</span>
                                   </div>
                                 </div>
-                                <div className="py-4 px-3 flex flex-col items-center justify-center">
+                                <div className="py-5 px-3 flex flex-1 items-center justify-center">
                                   <BildkarteGraphic
                                     label={rawCard}
                                     setNumber={examSetNumber}
                                     cardIndex={grpIdx * 6 + cIdx}
-                                    className="h-28 w-28 mx-auto"
+                                    className="h-32 w-32 mx-auto"
                                   />
-                                  <div className="mt-1.5 text-xs font-bold text-slate-700 text-center">
-                                    {title}
-                                  </div>
                                 </div>
                               </div>
                             );

@@ -38,6 +38,9 @@ export const DownloadScreen: React.FC = () => {
     updateSettings,
     downloadResult,
     dismissDownloadResult,
+    isExportReady,
+    exportReadyStatus,
+    isPreparingDownload,
     downloadDirectPdf,
     downloadSolutionPdf,
     downloadPdf,
@@ -104,7 +107,7 @@ export const DownloadScreen: React.FC = () => {
   const previewHtml = useMemo(() => {
     if (!showLivePreview) return '';
     return ExamExportManager.generateHtmlExport(selectedExam, singleScope, settings);
-  }, [showLivePreview, selectedExam, singleScope, settings]);
+  }, [showLivePreview, selectedExam, singleScope, settings, isExportReady]);
 
   const applyIframeZoom = () => {
     const doc = previewIframeRef.current?.contentDocument;
@@ -187,6 +190,21 @@ export const DownloadScreen: React.FC = () => {
                   <span className="rounded bg-amber-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
                     DIN A4 PDF
                   </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      isExportReady
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
+                    }`}
+                  >
+                    {isExportReady
+                      ? lang === 'en'
+                        ? `All ${allExamSets.length} Sets Ready`
+                        : `Alle ${allExamSets.length} Sätze bereit`
+                      : lang === 'en'
+                      ? `Preparing Artwork (${exportReadyStatus.loaded}/${exportReadyStatus.total})`
+                      : `Grafiken werden geladen (${exportReadyStatus.loaded}/${exportReadyStatus.total})`}
+                  </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 max-w-2xl">
                   {lang === 'en'
@@ -248,7 +266,17 @@ export const DownloadScreen: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {downloadResult.blobUrl && (
+                <a
+                  href={downloadResult.blobUrl}
+                  download={downloadResult.fileName}
+                  className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-800"
+                >
+                  <FileDown className="h-3.5 w-3.5" />
+                  <span>{lang === 'en' ? 'Save File' : 'Datei speichern'}</span>
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => handleOpenPreviewFor(selectedExam, singleScope)}
@@ -267,6 +295,17 @@ export const DownloadScreen: React.FC = () => {
               </button>
             </div>
           </section>
+        )}
+
+        {isPreparingDownload && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+            <Loader2 className="h-4 w-4 animate-spin shrink-0 text-amber-600" />
+            <span>
+              {lang === 'en'
+                ? 'Preparing exam illustrations & building download package...'
+                : 'Prüfungsgrafiken werden vorbereitet & Export wird erstellt...'}
+            </span>
+          </div>
         )}
 
         {/* Primary 2-Column Export Studio */}
@@ -695,8 +734,8 @@ export const DownloadScreen: React.FC = () => {
                       </span>
                       <span className="block text-[11px] font-medium text-slate-900/80">
                         {lang === 'en'
-                          ? 'Master Omnibus + Individual Exam & Solution PDFs'
-                          : 'Gesamtausgabe + Einzel-PDFs & Lösungs-PDFs'}
+                          ? '2 Folders: Question Exam Sets PDFs + Answers PDFs'
+                          : '2 Ordner: Prüfungsaufgaben-PDFs + Lösungs-PDFs'}
                       </span>
                     </div>
                   </div>
@@ -842,7 +881,7 @@ export const DownloadScreen: React.FC = () => {
           </section>
         )}
 
-        {/* Quick Download Catalog for All 10 Exam Sets */}
+        {/* Quick Download Catalog for All Exam Sets */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

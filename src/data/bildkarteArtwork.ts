@@ -733,6 +733,208 @@ export function getBildkarteShapes(rawLabel: string): BildkarteShape[] {
     ];
   }
 
+  // Set 11+: Schlüssel (Brass-style classic key on metal ring)
+  if (s.includes('schlüssel')) {
+    return [
+      { type: 'ellipse', cx: 60, cy: 90, rx: 32, ry: 5, fill: DARK, sw: 0 },
+      { type: 'circle', cx: 34, cy: 48, r: 12, fill: 'none', stroke: INK, sw: 3 },
+      { type: 'circle', cx: 48, cy: 52, r: 14, fill: MID, stroke: INK, sw: 2.3 },
+      { type: 'circle', cx: 48, cy: 52, r: 5.5, fill: LIGHT, stroke: INK, sw: 1.6 },
+      { type: 'path', d: 'M61,48 L96,48 L96,57 L90,57 L90,66 L83,66 L83,57 L77,57 L77,64 L71,64 L71,57 L61,57 Z', fill: LIGHT, stroke: INK, sw: 2.2 },
+      { type: 'line', x1: 63, y1: 52, x2: 92, y2: 52, stroke: DARK, sw: 1.4 },
+    ];
+  }
+
+  // Set 11+: Koffer (Hardshell travel suitcase with handle, straps & wheels)
+  if (s.includes('koffer')) {
+    return [
+      { type: 'ellipse', cx: 60, cy: 94, rx: 30, ry: 4.5, fill: CHARCOAL, sw: 0 },
+      // Telescoping handle
+      { type: 'path', d: 'M48,34 L48,20 L72,20 L72,34', fill: 'none', stroke: INK, sw: 2.6 },
+      { type: 'rect', x: 45, y: 18, w: 30, h: 5, rx: 2, fill: CHARCOAL, stroke: INK, sw: 1.6 },
+      // Suitcase shell
+      { type: 'rect', x: 32, y: 34, w: 56, h: 54, rx: 6, fill: MID, stroke: INK, sw: 2.4 },
+      { type: 'rect', x: 38, y: 40, w: 44, h: 42, rx: 3, fill: LIGHT, stroke: INK, sw: 1.6 },
+      // Vertical ribs & travel tag
+      { type: 'line', x1: 48, y1: 40, x2: 48, y2: 82, stroke: DARK, sw: 1.6 },
+      { type: 'line', x1: 60, y1: 40, x2: 60, y2: 82, stroke: DARK, sw: 1.6 },
+      { type: 'line', x1: 72, y1: 40, x2: 72, y2: 82, stroke: DARK, sw: 1.6 },
+      // Wheels
+      { type: 'circle', cx: 40, cy: 90, r: 4, fill: CHARCOAL, stroke: INK, sw: 1.6 },
+      { type: 'circle', cx: 80, cy: 90, r: 4, fill: CHARCOAL, stroke: INK, sw: 1.6 },
+    ];
+  }
+
+  // Set 11+: Zeitung (Folded morning newspaper with ZEITUNG masthead & photo box)
+  if (s.includes('zeitung')) {
+    return [
+      { type: 'path', d: 'M24,30 L88,24 L94,82 L30,88 Z', fill: LIGHT, stroke: INK, sw: 2.2 },
+      { type: 'path', d: 'M30,88 L94,82 L98,86 L34,92 Z', fill: MID, stroke: INK, sw: 1.8 },
+      { type: 'text', x: 56, y: 39, text: 'ZEITUNG', size: 7.2, bold: true, color: INK, align: 'center' },
+      { type: 'line', x1: 32, y1: 43, x2: 82, y2: 39, stroke: INK, sw: 1.8 },
+      // Photo block + text columns
+      { type: 'rect', x: 34, y: 48, w: 22, h: 18, fill: DARK, stroke: INK, sw: 1.5 },
+      { type: 'line', x1: 60, y1: 48, x2: 82, y2: 46, stroke: INK, sw: 1.5 },
+      { type: 'line', x1: 60, y1: 54, x2: 82, y2: 52, stroke: DARK, sw: 1.4 },
+      { type: 'line', x1: 60, y1: 60, x2: 82, y2: 58, stroke: DARK, sw: 1.4 },
+      { type: 'line', x1: 34, y1: 72, x2: 84, y2: 68, stroke: DARK, sw: 1.5 },
+      { type: 'line', x1: 35, y1: 78, x2: 78, y2: 74, stroke: DARK, sw: 1.5 },
+    ];
+  }
+
+  // Set 11+: Apotheke / Tabletten (Medicine box with cross emblem & blister pack)
+  if (s.includes('apotheke') || s.includes('tabletten') || s.includes('medizin')) {
+    return [
+      { type: 'ellipse', cx: 60, cy: 90, rx: 34, ry: 5, fill: DARK, sw: 0 },
+      // Medicine bottle / box
+      { type: 'rect', x: 24, y: 34, w: 40, h: 52, rx: 3, fill: WHITE, stroke: INK, sw: 2.3 },
+      { type: 'rect', x: 24, y: 34, w: 40, h: 12, fill: MID, stroke: INK, sw: 1.8 },
+      // Cross symbol
+      { type: 'rect', x: 40, y: 54, w: 8, h: 22, fill: CHARCOAL, stroke: INK, sw: 1.2 },
+      { type: 'rect', x: 33, y: 61, w: 22, h: 8, fill: CHARCOAL, stroke: INK, sw: 1.2 },
+      // Blister pack of pills beside box
+      { type: 'rect', x: 70, y: 46, w: 26, h: 40, rx: 3, fill: LIGHT, stroke: INK, sw: 2 },
+      { type: 'circle', cx: 78, cy: 56, r: 3.6, fill: WHITE, stroke: INK, sw: 1.4 },
+      { type: 'circle', cx: 88, cy: 56, r: 3.6, fill: WHITE, stroke: INK, sw: 1.4 },
+      { type: 'circle', cx: 78, cy: 66, r: 3.6, fill: WHITE, stroke: INK, sw: 1.4 },
+      { type: 'circle', cx: 88, cy: 66, r: 3.6, fill: WHITE, stroke: INK, sw: 1.4 },
+      { type: 'circle', cx: 78, cy: 76, r: 3.6, fill: WHITE, stroke: INK, sw: 1.4 },
+      { type: 'circle', cx: 88, cy: 76, r: 3.6, fill: WHITE, stroke: INK, sw: 1.4 },
+    ];
+  }
+
+  // Set 11+: Hund (Sitting dog silhouette with collar, floppy ear & tail)
+  if (s.includes('hund')) {
+    return [
+      { type: 'ellipse', cx: 62, cy: 90, rx: 30, ry: 5, fill: DARK, sw: 0 },
+      // Tail
+      { type: 'path', d: 'M80,76 C94,72 96,58 90,52', fill: 'none', stroke: INK, sw: 3.4 },
+      // Body & hind leg
+      { type: 'path', d: 'M42,54 C42,68 42,84 44,88 L54,88 L56,68 L68,72 L68,88 L82,88 C86,74 78,56 64,52 Z', fill: MID, stroke: INK, sw: 2.3 },
+      // Head, snout & floppy ear
+      { type: 'circle', cx: 42, cy: 40, r: 14, fill: LIGHT, stroke: INK, sw: 2.3 },
+      { type: 'path', d: 'M29,40 L20,44 C19,48 22,52 29,51 L38,49', fill: LIGHT, stroke: INK, sw: 2 },
+      { type: 'circle', cx: 21, cy: 44, r: 2.5, fill: INK },
+      { type: 'circle', cx: 38, cy: 37, r: 2, fill: INK },
+      { type: 'path', d: 'M47,33 C55,34 56,50 49,54 C45,54 44,44 47,33 Z', fill: CHARCOAL, stroke: INK, sw: 1.8 },
+      // Collar
+      { type: 'path', d: 'M37,53 L58,56', fill: 'none', stroke: CHARCOAL, sw: 4 },
+    ];
+  }
+
+  // Set 11+: Fisch (Whole plated fish with fins, scales & lemon slice)
+  if (s.includes('fisch')) {
+    return [
+      { type: 'ellipse', cx: 60, cy: 64, rx: 42, ry: 22, fill: WHITE, stroke: INK, sw: 2.2 },
+      { type: 'ellipse', cx: 60, cy: 64, rx: 34, ry: 16, fill: LIGHT, stroke: INK, sw: 1.2 },
+      // Tail fin
+      { type: 'path', d: 'M80,62 L95,52 L92,62 L95,72 Z', fill: DARK, stroke: INK, sw: 2 },
+      // Fish body
+      { type: 'path', d: 'M26,62 C36,48 64,46 82,62 C64,78 36,76 26,62 Z', fill: MID, stroke: INK, sw: 2.3 },
+      // Gill & eye
+      { type: 'path', d: 'M42,52 C46,58 46,66 42,72', fill: 'none', stroke: INK, sw: 1.8 },
+      { type: 'circle', cx: 35, cy: 59, r: 2.2, fill: INK },
+      // Scale arcs
+      { type: 'path', d: 'M54,56 C57,60 57,64 54,68', fill: 'none', stroke: INK, sw: 1.3 },
+      { type: 'path', d: 'M64,56 C67,60 67,64 64,68', fill: 'none', stroke: INK, sw: 1.3 },
+    ];
+  }
+
+  // Set 11+: Käse (Wedge of Swiss cheese with circular holes)
+  if (s.includes('käse')) {
+    return [
+      { type: 'ellipse', cx: 60, cy: 86, rx: 36, ry: 6, fill: DARK, sw: 0 },
+      // Top face
+      { type: 'path', d: 'M24,52 L74,34 L96,56 L24,56 Z', fill: LIGHT, stroke: INK, sw: 2.2 },
+      // Front wedge face
+      { type: 'path', d: 'M24,52 L96,56 L96,80 L24,80 Z', fill: MID, stroke: INK, sw: 2.3 },
+      // Holes
+      { type: 'circle', cx: 42, cy: 66, r: 5.5, fill: WHITE, stroke: INK, sw: 1.6 },
+      { type: 'circle', cx: 62, cy: 70, r: 4.2, fill: WHITE, stroke: INK, sw: 1.6 },
+      { type: 'circle', cx: 79, cy: 63, r: 5, fill: WHITE, stroke: INK, sw: 1.6 },
+      { type: 'circle', cx: 56, cy: 48, r: 3.4, fill: MID, stroke: INK, sw: 1.3 },
+      { type: 'circle', cx: 74, cy: 49, r: 3, fill: MID, stroke: INK, sw: 1.3 },
+    ];
+  }
+
+  // Set 11+: Gitarre (Acoustic guitar tilted with soundhole & fretboard)
+  if (s.includes('gitarre') && !s.includes('heft')) {
+    return [
+      // Body
+      { type: 'circle', cx: 46, cy: 74, r: 19, fill: MID, stroke: INK, sw: 2.3 },
+      { type: 'circle', cx: 56, cy: 56, r: 13.5, fill: MID, stroke: INK, sw: 2.3 },
+      // Soundhole & bridge
+      { type: 'circle', cx: 53, cy: 61, r: 6.5, fill: CHARCOAL, stroke: INK, sw: 1.8 },
+      { type: 'rect', x: 38, y: 74, w: 14, h: 4, rx: 1, fill: INK },
+      // Neck & headstock
+      { type: 'path', d: 'M62,46 L86,22 L91,27 L67,51 Z', fill: DARK, stroke: INK, sw: 2 },
+      { type: 'path', d: 'M85,21 L94,14 L100,20 L92,28 Z', fill: CHARCOAL, stroke: INK, sw: 1.8 },
+      // Strings
+      { type: 'line', x1: 45, y1: 74, x2: 88, y2: 24, stroke: WHITE, sw: 1.1 },
+      { type: 'line', x1: 48, y1: 76, x2: 90, y2: 26, stroke: WHITE, sw: 1.1 },
+    ];
+  }
+
+  // Set 11+: Schwimmbad (Swimming pool lanes with ladder & water ripples)
+  if (s.includes('schwimmbad') || s.includes('schwim')) {
+    return [
+      // Pool basin
+      { type: 'path', d: 'M18,50 L102,50 L96,86 L24,86 Z', fill: LIGHT, stroke: INK, sw: 2.3 },
+      { type: 'path', d: 'M24,56 L96,56 L92,82 L28,82 Z', fill: MID, stroke: INK, sw: 1.5 },
+      // Wave lines
+      { type: 'path', d: 'M32,64 C40,60 48,68 56,64 C64,60 72,68 88,64', fill: 'none', stroke: INK, sw: 1.7 },
+      { type: 'path', d: 'M32,74 C40,70 48,78 56,74 C64,70 72,78 88,74', fill: 'none', stroke: INK, sw: 1.7 },
+      // Chrome pool ladder
+      { type: 'path', d: 'M34,54 L34,34 C34,29 41,29 41,34 L41,54', fill: 'none', stroke: INK, sw: 2.6 },
+      { type: 'path', d: 'M48,54 L48,34 C48,29 55,29 55,34 L55,54', fill: 'none', stroke: INK, sw: 2.6 },
+      { type: 'line', x1: 34, y1: 42, x2: 48, y2: 42, stroke: INK, sw: 2 },
+      { type: 'line', x1: 34, y1: 49, x2: 48, y2: 49, stroke: INK, sw: 2 },
+    ];
+  }
+
+  // Set 11+: Reisepass / Ausweis (Passport booklet with emblem & PASS label)
+  if (s.includes('reisepass') || s.includes('ausweis') || s.includes('pass')) {
+    return [
+      { type: 'ellipse', cx: 60, cy: 91, rx: 28, ry: 4.5, fill: DARK, sw: 0 },
+      { type: 'rect', x: 35, y: 24, w: 50, h: 64, rx: 4, fill: CHARCOAL, stroke: INK, sw: 2.4 },
+      { type: 'rect', x: 39, y: 28, w: 42, h: 56, rx: 2, fill: 'none', stroke: LIGHT, sw: 1.2 },
+      { type: 'text', x: 60, y: 41, text: 'PASS', size: 8.5, bold: true, color: WHITE, align: 'center' },
+      { type: 'circle', cx: 60, cy: 58, r: 10, fill: MID, stroke: WHITE, sw: 1.6 },
+      { type: 'ellipse', cx: 60, cy: 58, rx: 5, ry: 10, fill: 'none', stroke: INK, sw: 1.2 },
+      { type: 'line', x1: 50, y1: 58, x2: 70, y2: 58, stroke: INK, sw: 1.2 },
+      { type: 'rect', x: 52, y: 74, w: 16, h: 5, rx: 1, fill: WHITE },
+    ];
+  }
+
+  // Set 11+: Mülleimer (Pedal trash bin with lid & vertical ribs)
+  if (s.includes('mülleimer') || s.includes('abfall')) {
+    return [
+      { type: 'ellipse', cx: 60, cy: 91, rx: 24, ry: 4.5, fill: CHARCOAL, sw: 0 },
+      // Lid & handle
+      { type: 'path', d: 'M52,25 L68,25 L68,30 L52,30 Z', fill: DARK, stroke: INK, sw: 1.8 },
+      { type: 'path', d: 'M34,34 C34,29 86,29 86,34 L86,40 L34,40 Z', fill: MID, stroke: INK, sw: 2.2 },
+      // Bin body
+      { type: 'path', d: 'M38,40 L82,40 L76,88 L44,88 Z', fill: LIGHT, stroke: INK, sw: 2.3 },
+      { type: 'line', x1: 50, y1: 45, x2: 52, y2: 83, stroke: DARK, sw: 1.8 },
+      { type: 'line', x1: 60, y1: 45, x2: 60, y2: 83, stroke: DARK, sw: 1.8 },
+      { type: 'line', x1: 70, y1: 45, x2: 68, y2: 83, stroke: DARK, sw: 1.8 },
+      // Foot pedal
+      { type: 'rect', x: 54, y: 86, w: 12, h: 4, rx: 1, fill: CHARCOAL, stroke: INK, sw: 1.4 },
+    ];
+  }
+
+  // Set 11+: Konzertkarte / Eintrittskarte (Event ticket with star & KINO/KONZERT)
+  if (s.includes('konzertkarte') || s.includes('eintrittskarte')) {
+    return [
+      { type: 'path', d: 'M20,40 L100,40 L100,52 C95,52 95,62 100,62 L100,76 L20,76 L20,62 C25,62 25,52 20,52 Z', fill: LIGHT, stroke: INK, sw: 2.3 },
+      { type: 'rect', x: 25, y: 45, w: 48, h: 26, fill: WHITE, stroke: INK, sw: 1.3 },
+      { type: 'text', x: 49, y: 56, text: 'TICKET', size: 7.5, bold: true, color: INK, align: 'center' },
+      { type: 'text', x: 49, y: 66, text: '19:30 UHR', size: 5.8, bold: true, color: DARK, align: 'center' },
+      { type: 'line', x1: 78, y1: 40, x2: 78, y2: 76, stroke: INK, sw: 1.5 },
+      { type: 'circle', cx: 88, cy: 58, r: 5.5, fill: MID, stroke: INK, sw: 1.5 },
+    ];
+  }
+
   // Fallback framed symbol
   const parsed = parseBildkarteLabel(rawLabel);
   const shortTag = parsed.title.slice(0, 12);

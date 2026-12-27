@@ -42,6 +42,8 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
     settings,
     downloadResult,
     dismissDownloadResult,
+    isExportReady,
+    isPreparingDownload,
     downloadPdf,
     downloadDirectPdf,
     downloadSolutionPdf,
@@ -58,7 +60,7 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
   // Generate authentic preview HTML
   const previewHtml = useMemo(() => {
     return ExamExportManager.generateHtmlExport(examSet, selectedScope, settings);
-  }, [examSet, selectedScope, settings]);
+  }, [examSet, selectedScope, settings, isExportReady]);
 
   const applyIframeZoom = () => {
     const doc = previewIframeRef.current?.contentDocument;
@@ -181,7 +183,17 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
                 <p className="mt-1 text-[10px] text-slate-500">
                   Format: {downloadResult.mimeType} &bull; Größe: {downloadResult.fileSizeFormatted}
                 </p>
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {downloadResult.blobUrl && (
+                    <a
+                      href={downloadResult.blobUrl}
+                      download={downloadResult.fileName}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-800"
+                    >
+                      <FileDown className="h-4 w-4" />
+                      <span>{lang === 'en' ? 'Save File' : 'Datei speichern'}</span>
+                    </a>
+                  )}
                   <button
                     onClick={() => setActiveTab('PREVIEW')}
                     className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-800"
@@ -198,6 +210,14 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
                 </div>
               </div>
             ) : null}
+
+            {isPreparingDownload && (
+              <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-bold text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                {lang === 'en'
+                  ? 'Preparing Teil 3 illustrations for PDF export...'
+                  : 'Teil 3 Bildkarten werden für den PDF-Export vorbereitet...'}
+              </div>
+            )}
 
             {/* Scope Selector: Full Booklet vs Speaking Tasks Only */}
             <div>
@@ -470,8 +490,8 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
                       </span>
                       <p className="text-[11px] text-slate-600 dark:text-slate-400">
                         {lang === 'en'
-                          ? 'Get all 10 GOETHE A1 PRÜFUNG sets + answer keys in PDF or ZIP.'
-                          : 'Alle 10 GOETHE A1 PRÜFUNG-Sätze inklusive Lösungen als PDF oder ZIP-Paket.'}
+                          ? `Get all ${examSets.length} GOETHE A1 PRÜFUNG sets + answer keys in PDF or ZIP.`
+                          : `Alle ${examSets.length} GOETHE A1 PRÜFUNG-Sätze inklusive Lösungen als PDF oder ZIP-Paket.`}
                       </p>
                     </div>
                   </div>

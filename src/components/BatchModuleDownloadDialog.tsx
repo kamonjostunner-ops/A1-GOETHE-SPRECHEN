@@ -33,6 +33,7 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
     examSets,
     allExamSets,
     settings,
+    isExportReady,
     downloadBatchPdf,
     downloadOmnibusPdf,
     downloadBatchZip,
@@ -73,7 +74,7 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
       settings,
       includeAnswers
     );
-  }, [targetExamSets, selectedScope, settings, includeAnswers]);
+  }, [targetExamSets, selectedScope, settings, includeAnswers, isExportReady]);
 
   const applyIframeZoom = () => {
     const doc = previewIframeRef.current?.contentDocument;
@@ -115,7 +116,7 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
     );
   };
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     setIsProcessing(true);
     setActionMessage(
       lang === 'en'
@@ -123,7 +124,7 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
         : `Druckfertiges A4 PDF für ${targetExamSets.length} Sätze wird vorbereitet...`
     );
     try {
-      downloadBatchPdf(selectedScope, targetExamSets, includeAnswers);
+      await downloadBatchPdf(selectedScope, targetExamSets, includeAnswers);
       setActionMessage(
         lang === 'en'
           ? 'A4 PDF print dialogue opened!'
@@ -134,7 +135,7 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
     }
   };
 
-  const handleDownloadOmnibusPdf = () => {
+  const handleDownloadOmnibusPdf = async () => {
     setIsProcessing(true);
     setActionMessage(
       lang === 'en'
@@ -142,7 +143,7 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
         : `Erstelle Gesamtausgabe-PDF für ${targetExamSets.length} Sätze...`
     );
     try {
-      downloadOmnibusPdf(selectedScope, targetExamSets, includeAnswers);
+      await downloadOmnibusPdf(selectedScope, targetExamSets, includeAnswers);
       setActionMessage(
         lang === 'en'
           ? 'Master Omnibus PDF downloaded!'
@@ -175,10 +176,10 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
     }
   };
 
-  const handleDownloadHtml = () => {
+  const handleDownloadHtml = async () => {
     setIsProcessing(true);
     try {
-      downloadBatchHtml(selectedScope, targetExamSets, includeAnswers);
+      await downloadBatchHtml(selectedScope, targetExamSets, includeAnswers);
       setActionMessage(
         lang === 'en'
           ? 'Standalone HTML omnibus downloaded!'
@@ -203,8 +204,8 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
         ? 'Answers & Evaluation'
         : 'Antworten & Bewertung'
       : lang === 'en'
-      ? 'GOETHE A1 PRÜFUNG — All 10 Sets'
-      : 'GOETHE A1 PRÜFUNG — Komplettheft (10 Sätze)';
+      ? `GOETHE A1 PRÜFUNG — All ${targetExamSets.length} Sets`
+      : `GOETHE A1 PRÜFUNG — Komplettheft (${targetExamSets.length} Sätze)`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5 backdrop-blur-xs overflow-y-auto">
@@ -392,8 +393,8 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
                     </div>
                     <p className="mt-2 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
                       {lang === 'en'
-                        ? `Contains strictly PDF documents: All ${targetExamSets.length} individual exam PDFs, master omnibus PDF, and official solution PDFs.`
-                        : `Enthält ausschließlich PDF-Dateien: Alle ${targetExamSets.length} einzelnen Prüfungs-PDFs, Gesamtausgabe-PDF und offizielle Lösungs-PDFs.`}
+                        ? `Contains two PDF folders: Question Exam Sets (${targetExamSets.length} PDFs) + Exam Sets Answers (${targetExamSets.length} PDFs) and master omnibus PDF.`
+                        : `Enthält zwei PDF-Ordner: Prüfungsaufgaben (${targetExamSets.length} PDFs) + Lösungs-PDFs (${targetExamSets.length} PDFs) sowie die Gesamtausgabe.`}
                     </p>
                   </div>
                   <button

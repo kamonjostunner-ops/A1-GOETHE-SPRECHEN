@@ -19,6 +19,22 @@ import {
 import { AppExamSettings, DownloadResult, ExamSet, ExportScope } from '../types/exam';
 
 export class ExamExportManager {
+  public static async prepareDownloads(): Promise<void> {
+    await preloadTeil3ArtworkCache();
+  }
+
+  private static triggerBlobDownload(blob: Blob, fileName: string): string {
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = fileName;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return blobUrl;
+  }
+
   private static readonly GOETHE_A4_CSS = `
     @page {
       size: A4 portrait;
@@ -423,14 +439,11 @@ export class ExamExportManager {
       align-items: center;
     }
     .bild-card-body {
-      padding: 12px 10px 8px 10px;
+      padding: 14px 10px;
       text-align: center;
-    }
-    .bild-card-caption {
-      margin-top: 6px;
-      font-size: 8.2pt;
-      font-weight: bold;
-      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .cover-cand-table {
       width: 100%;
@@ -672,9 +685,9 @@ export class ExamExportManager {
                   ? window.location.origin
                   : '';
               const artMarkup = cachedDataUrl
-                ? `<img src="${cachedDataUrl}" alt="${this.escapeHtml(title)}" style="width: 102px; height: 102px; object-fit: contain; display: block; margin: 0 auto;" />`
+                ? `<img src="${cachedDataUrl}" alt="${this.escapeHtml(title)}" style="width: 112px; height: 112px; object-fit: contain; display: block; margin: 0 auto;" />`
                 : rawImgPath
-                  ? `<img src="${origin}${rawImgPath}" alt="${this.escapeHtml(title)}" style="width: 102px; height: 102px; object-fit: contain; display: block; margin: 0 auto;" />`
+                  ? `<img src="${origin}${rawImgPath}" alt="${this.escapeHtml(title)}" style="width: 112px; height: 112px; object-fit: contain; display: block; margin: 0 auto;" />`
                   : renderBildkarteSvgString(raw);
               return `
                 <td>
@@ -688,7 +701,6 @@ export class ExamExportManager {
                   </div>
                   <div class="bild-card-body">
                     ${artMarkup}
-                    <div class="bild-card-caption">${this.escapeHtml(title)}</div>
                   </div>
                 </td>
               `;
@@ -803,13 +815,7 @@ export class ExamExportManager {
     const scopeLabel = scope === 'FULL_BOOKLET' ? 'Goethe_A1_Pruefung' : scope;
     const fileName = `${examSet.serialNumber}_${scopeLabel}.pdf`;
 
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const blobUrl = this.triggerBlobDownload(blob, fileName);
 
     return {
       success: true,
@@ -828,14 +834,7 @@ export class ExamExportManager {
   ): DownloadResult {
     const blob = PdfGenerator.generateSolutionPdfBlob(examSet, scope, settings);
     const fileName = `${examSet.serialNumber}_GOETHE_A1_Musterloesung.pdf`;
-
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const blobUrl = this.triggerBlobDownload(blob, fileName);
 
     return {
       success: true,
@@ -861,14 +860,7 @@ export class ExamExportManager {
     );
     const scopeLabel = scope === 'ANSWER_KEY' ? 'Loesungen' : 'GOETHE_A1_PRUEFUNG';
     const fileName = `GOETHE_A1_PRUEFUNG_Alle_${examSets.length}_${scopeLabel}_Gesamtausgabe.pdf`;
-
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const blobUrl = this.triggerBlobDownload(blob, fileName);
 
     return {
       success: true,
@@ -929,8 +921,11 @@ export class ExamExportManager {
       return this.downloadDirectPdf(examSet, scope, settings);
     }
 
-    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-    const blobUrl = URL.createObjectURL(blob);
+    const pdfBlob =
+      scope === 'ANSWER_KEY'
+        ? PdfGenerator.generateSolutionPdfBlob(examSet, 'FULL_BOOKLET', settings)
+        : PdfGenerator.generateExamPdfBlob(examSet, scope, settings, false);
+    const blobUrl = URL.createObjectURL(pdfBlob);
 
     return {
       success: true,
@@ -938,7 +933,7 @@ export class ExamExportManager {
       blobUrl,
       savedPathDescription: `A4 Druckdialog & PDF-Bereitstellung für ${fileName}`,
       mimeType: 'application/pdf',
-      fileSizeFormatted: `${Math.round((blob.size / 1024) * 10) / 10} KB`,
+      fileSizeFormatted: `${Math.round((pdfBlob.size / 1024) * 10) / 10} KB`,
     };
   }
 
@@ -952,13 +947,7 @@ export class ExamExportManager {
     const fileName = `${examSet.serialNumber}_${scopeLabel}.html`;
 
     const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const blobUrl = this.triggerBlobDownload(blob, fileName);
 
     return {
       success: true,
@@ -1020,8 +1009,13 @@ export class ExamExportManager {
       return this.downloadOmnibusPdf(examSets, scope, settings, overrideIncludeAnswers);
     }
 
-    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-    const blobUrl = URL.createObjectURL(blob);
+    const pdfBlob = PdfGenerator.generateOmnibusBatchPdfBlob(
+      examSets,
+      scope,
+      settings,
+      overrideIncludeAnswers
+    );
+    const blobUrl = URL.createObjectURL(pdfBlob);
 
     return {
       success: true,
@@ -1029,7 +1023,7 @@ export class ExamExportManager {
       blobUrl,
       savedPathDescription: `A4 Druckdialog & PDF-Bereitstellung für ${fileName}`,
       mimeType: 'application/pdf',
-      fileSizeFormatted: `${Math.round((blob.size / 1024) * 10) / 10} KB`,
+      fileSizeFormatted: `${Math.round((pdfBlob.size / 1024) * 10) / 10} KB`,
     };
   }
 
@@ -1044,13 +1038,7 @@ export class ExamExportManager {
     const fileName = `GOETHE_A1_PRUEFUNG_Alle_${examSets.length}_${scopeLabel}.html`;
 
     const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const blobUrl = this.triggerBlobDownload(blob, fileName);
 
     return {
       success: true,
@@ -1084,33 +1072,31 @@ export class ExamExportManager {
     );
 
     if (scope !== 'ANSWER_KEY') {
-      const examsFolder = zip.folder('01_Pruefungsaufgaben_PDF');
+      const examsFolder = zip.folder('01_Question_Exam_Sets_PDF');
       for (let idx = 0; idx < examSets.length; idx++) {
         const exam = examSets[idx];
         const numStr = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
         const examPdfBlob = PdfGenerator.generateExamPdfBlob(exam, scope, settings, false);
         examsFolder?.file(
-          `Satz_${numStr}_${exam.serialNumber}_${scopeLabel}.pdf`,
+          `Exam_Set_${numStr}_${exam.serialNumber}_Questions.pdf`,
           await examPdfBlob.arrayBuffer()
         );
       }
     }
 
-    if (scope === 'ANSWER_KEY' || overrideIncludeAnswers) {
-      const answersFolder = zip.folder('02_Musterloesungen_und_Tipps_PDF');
-      for (let idx = 0; idx < examSets.length; idx++) {
-        const exam = examSets[idx];
-        const numStr = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
-        const solutionPdfBlob = PdfGenerator.generateSolutionPdfBlob(
-          exam,
-          scope === 'ANSWER_KEY' ? 'FULL_BOOKLET' : scope,
-          settings
-        );
-        answersFolder?.file(
-          `Loesung_Satz_${numStr}_${exam.serialNumber}.pdf`,
-          await solutionPdfBlob.arrayBuffer()
-        );
-      }
+    const answersFolder = zip.folder('02_Exam_Sets_Answers_PDF');
+    for (let idx = 0; idx < examSets.length; idx++) {
+      const exam = examSets[idx];
+      const numStr = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
+      const solutionPdfBlob = PdfGenerator.generateSolutionPdfBlob(
+        exam,
+        scope === 'ANSWER_KEY' ? 'FULL_BOOKLET' : scope,
+        settings
+      );
+      answersFolder?.file(
+        `Exam_Set_${numStr}_${exam.serialNumber}_Answers.pdf`,
+        await solutionPdfBlob.arrayBuffer()
+      );
     }
 
     const blob = await zip.generateAsync({ type: 'blob' });

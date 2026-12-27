@@ -3,12 +3,12 @@ import { AppLanguage } from '../types/exam';
 export const AppStrings = {
   appTitle: (_lang: AppLanguage) => 'GOETHE A1 PRÜFUNG',
   appSubtitle: (lang: AppLanguage) =>
-    lang === 'en' ? 'Start Deutsch 1 · 10 Speaking Exams' : 'Start Deutsch 1 · 10 Sprechen-Prüfungen',
+    lang === 'en' ? 'Start Deutsch 1 · 30 Speaking Exams' : 'Start Deutsch 1 · 30 Sprechen-Prüfungen',
   heroTitle: (_lang: AppLanguage) => 'GOETHE A1 PRÜFUNG — Sprechen',
   heroDescription: (lang: AppLanguage) =>
     lang === 'en'
-      ? 'Master the Goethe Start Deutsch 1 oral exam with 10 official-format Sprechen sets, Wortkarten & Bildkarten, model dialogues, audio pronunciation, and printable A4 PDFs.'
-      : 'Bereiten Sie sich mit 10 offiziellen GOETHE A1 PRÜFUNG (Start Deutsch 1) Sprechen-Sätzen, Wort- und Bildkarten, Musterdialogen, Audio-Wiedergabe und druckfertigen A4-PDFs vor.',
+      ? 'Master the Goethe Start Deutsch 1 oral exam with 30 official-format Sprechen sets, Wortkarten & Bildkarten, model dialogues, audio pronunciation, and printable A4 PDFs.'
+      : 'Bereiten Sie sich mit 30 offiziellen GOETHE A1 PRÜFUNG (Start Deutsch 1) Sprechen-Sätzen, Wort- und Bildkarten, Musterdialogen, Audio-Wiedergabe und druckfertigen A4-PDFs vor.',
   searchPlaceholder: (lang: AppLanguage) =>
     lang === 'en' ? 'Search exam sets, topics, or serial...' : 'Prüfungssatz, Thema oder Seriennummer suchen...',
   noResultsTitle: (lang: AppLanguage) =>
@@ -20,8 +20,8 @@ export const AppStrings = {
   moduleSprechen: (_lang: AppLanguage) => 'GOETHE A1 PRÜFUNG',
   selectModulePrompt: (lang: AppLanguage) =>
     lang === 'en'
-      ? 'Goethe Start Deutsch 1 · 10 Official Speaking Exam Sets'
-      : 'Goethe Start Deutsch 1 · 10 Sprechen-Prüfungssätze',
+      ? 'Goethe Start Deutsch 1 · 30 Official Speaking Exam Sets'
+      : 'Goethe Start Deutsch 1 · 30 Sprechen-Prüfungssätze',
   dashboardCountLabel: (count: number, lang: AppLanguage) =>
     lang === 'en' ? `${count} Sets` : `${count} Sätze`,
   officialSolutionsTitle: (lang: AppLanguage) =>

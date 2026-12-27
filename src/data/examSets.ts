@@ -1,6 +1,8 @@
 import { ExamSet } from '../types/exam';
+import { EXAM_SETS_BATCH_2 } from './examSetsBatch2';
+import { EXAM_SETS_BATCH_3 } from './examSetsBatch3';
 
-export const EXAM_SETS: ExamSet[] = [
+const BASE_EXAM_SETS: ExamSet[] = [
   {
     serialNumber: 'DE-A1-SP-01',
     title: 'GOETHE A1 PRÜFUNG — Exam Set 1: Essen & Trinken · Wohnen & Haushalt',
@@ -842,6 +844,12 @@ export const EXAM_SETS: ExamSet[] = [
       },
     ],
   },
+];
+
+export const EXAM_SETS: ExamSet[] = [
+  ...BASE_EXAM_SETS,
+  ...EXAM_SETS_BATCH_2,
+  ...EXAM_SETS_BATCH_3,
 ];
 
 export const ALL_EXAM_SETS: ExamSet[] = [...EXAM_SETS];

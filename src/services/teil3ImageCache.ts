@@ -6,10 +6,42 @@ import {
 import { EXAM_SETS } from '../data/examSets';
 import { extractTeil3PictureCards } from '../data/sprechenSpec';
 
+export interface ArtworkCacheStatus {
+  ready: boolean;
+  loaded: number;
+  total: number;
+}
+
 const assetDataUrlCache = new Map<string, string>();
 const svgDataUrlCache = new Map<string, string>();
 
 let preloadPromise: Promise<void> | null = null;
+let cacheStatus: ArtworkCacheStatus = {
+  ready: false,
+  loaded: 0,
+  total: ALL_AUTHENTIC_TEIL3_IMAGE_PATHS.length,
+};
+
+const listeners = new Set<(status: ArtworkCacheStatus) => void>();
+
+function notifyListeners(): void {
+  const snapshot = { ...cacheStatus };
+  listeners.forEach((cb) => cb(snapshot));
+}
+
+export function getArtworkCacheStatus(): ArtworkCacheStatus {
+  return { ...cacheStatus };
+}
+
+export function subscribeArtworkCacheStatus(
+  cb: (status: ArtworkCacheStatus) => void
+): () => void {
+  listeners.add(cb);
+  cb({ ...cacheStatus });
+  return () => {
+    listeners.delete(cb);
+  };
+}
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -85,35 +117,84 @@ async function preloadSvgCard(rawLabel: string): Promise<void> {
   }
 }
 
+function collectBespokeCardLabels(): string[] {
+  const bespokeCards: string[] = [];
+  const seen = new Set<string>();
+  EXAM_SETS.forEach((examSet, sIdx) => {
+    const setNum = sIdx + 1;
+    const teil3 = examSet.sprechenTeile[2];
+    if (!teil3) return;
+    const cards = extractTeil3PictureCards(teil3.promptContent);
+    cards.forEach((rawLabel, cardIdx) => {
+      if (!getBildkarteImagePath(rawLabel, setNum, cardIdx)) {
+        const key = rawLabel.trim().toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          bespokeCards.push(rawLabel);
+        }
+      }
+    });
+  });
+  return bespokeCards;
+}
+
 export function preloadTeil3ArtworkCache(): Promise<void> {
   if (preloadPromise) return preloadPromise;
 
   preloadPromise = (async () => {
-    // 1. Preload all 84 authentic PNG illustrations extracted from PDFs (Sets 1–7)
+    const bespokeCards = collectBespokeCardLabels();
+    const totalCount = ALL_AUTHENTIC_TEIL3_IMAGE_PATHS.length + bespokeCards.length;
+    let loadedCount = 0;
+
+    cacheStatus = {
+      ready: false,
+      loaded: 0,
+      total: totalCount,
+    };
+    notifyListeners();
+
     const chunkSize = 12;
+
+    // 1. Preload all 84 authentic PNG illustrations extracted from PDFs (Sets 1–7)
     for (let i = 0; i < ALL_AUTHENTIC_TEIL3_IMAGE_PATHS.length; i += chunkSize) {
       const batch = ALL_AUTHENTIC_TEIL3_IMAGE_PATHS.slice(i, i + chunkSize);
-      await Promise.allSettled(batch.map((p) => preloadPngAsset(p)));
+      await Promise.allSettled(
+        batch.map(async (p) => {
+          await preloadPngAsset(p);
+          loadedCount++;
+        })
+      );
+      cacheStatus = {
+        ready: false,
+        loaded: loadedCount,
+        total: totalCount,
+      };
+      notifyListeners();
     }
 
     // 2. Rasterize bespoke hand-inked SVG cards (Sets 8–10 unique items) for PDF export
-    const bespokeCards: string[] = [];
-    EXAM_SETS.forEach((examSet, sIdx) => {
-      const setNum = sIdx + 1;
-      const teil3 = examSet.sprechenTeile[2];
-      if (!teil3) return;
-      const cards = extractTeil3PictureCards(teil3.promptContent);
-      cards.forEach((rawLabel, cardIdx) => {
-        if (!getBildkarteImagePath(rawLabel, setNum, cardIdx)) {
-          bespokeCards.push(rawLabel);
-        }
-      });
-    });
-
     for (let i = 0; i < bespokeCards.length; i += chunkSize) {
       const batch = bespokeCards.slice(i, i + chunkSize);
-      await Promise.allSettled(batch.map((label) => preloadSvgCard(label)));
+      await Promise.allSettled(
+        batch.map(async (label) => {
+          await preloadSvgCard(label);
+          loadedCount++;
+        })
+      );
+      cacheStatus = {
+        ready: false,
+        loaded: loadedCount,
+        total: totalCount,
+      };
+      notifyListeners();
     }
+
+    cacheStatus = {
+      ready: true,
+      loaded: totalCount,
+      total: totalCount,
+    };
+    notifyListeners();
   })();
 
   return preloadPromise;

@@ -546,7 +546,7 @@ export const A4LiveExamEditor: React.FC<A4LiveExamEditorProps> = ({
 
                 <div className="w-[92%] mx-auto grid grid-cols-2 border border-slate-700 bg-white">
                   {cardsGroup.map((rawCard, idx) => {
-                    const { title, code } = parseBildkarteLabel(rawCard);
+                    const { code } = parseBildkarteLabel(rawCard);
                     return (
                       <div
                         key={idx}
@@ -563,16 +563,13 @@ export const A4LiveExamEditor: React.FC<A4LiveExamEditorProps> = ({
                           </div>
                         </div>
 
-                        <div className="py-3 px-2 flex flex-col items-center justify-center">
+                        <div className="py-4 px-2 flex flex-1 items-center justify-center">
                           <BildkarteGraphic
                             label={rawCard}
                             setNumber={examSetNumber}
                             cardIndex={pageIdx * 6 + idx}
-                            className="h-28 w-28 mx-auto"
+                            className="h-32 w-32 mx-auto"
                           />
-                          <div className="mt-1.5 text-[8.2pt] font-bold text-slate-700 text-center">
-                            {title}
-                          </div>
                         </div>
                       </div>
                     );

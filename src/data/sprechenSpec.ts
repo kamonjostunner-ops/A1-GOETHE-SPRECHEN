@@ -133,6 +133,33 @@ export function getTeil2TopicLabel(teil: SprechenTeil | undefined, fallbackTheme
   return fallbackTheme;
 }
 
+function splitOutsideParens(text: string): string[] {
+  const result: string[] = [];
+  let current = '';
+  let depth = 0;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '(') {
+      depth++;
+      current += ch;
+    } else if (ch === ')' && depth > 0) {
+      depth--;
+      current += ch;
+    } else if ((ch === ',' || ch === ';') && depth === 0) {
+      const trimmed = current.trim();
+      if (trimmed) result.push(trimmed);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+
+  const tail = current.trim();
+  if (tail) result.push(tail);
+  return result;
+}
+
 export function extractTeil2ThemeBlocks(promptContent: string): Teil2ThemeBlock[] {
   const blocks: Teil2ThemeBlock[] = [];
   const lines = promptContent
@@ -145,10 +172,7 @@ export function extractTeil2ThemeBlocks(promptContent: string): Teil2ThemeBlock[
     if (match) {
       const theme = match[1].trim();
       const rawCards = match[2] || '';
-      const cards = rawCards
-        .split(/[,;]/)
-        .map((c) => c.trim())
-        .filter(Boolean);
+      const cards = splitOutsideParens(rawCards);
       if (theme) {
         blocks.push({ theme, cards });
       }
@@ -167,11 +191,7 @@ export function extractTeil3PictureCards(promptContent: string): string[] {
   for (const line of lines) {
     const match = line.match(/Bildkarten(?:\s*\([^)]+\))?\s*:\s*(.+)$/i);
     if (match && match[1]) {
-      const parsed = match[1]
-        .split(/[,;]/)
-        .map((c) => c.trim())
-        .filter(Boolean);
-      cards.push(...parsed);
+      cards.push(...splitOutsideParens(match[1]));
     }
   }
   return cards;

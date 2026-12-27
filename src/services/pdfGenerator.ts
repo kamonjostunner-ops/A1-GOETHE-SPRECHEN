@@ -660,7 +660,7 @@ export class PdfGenerator {
         const row = Math.floor(idx / cols);
         const cx = gridX + col * cellW;
         const cyCard = gridTopY + row * cellH;
-        const { title, code } = parseBildkarteLabel(rawLabel);
+        const { code } = parseBildkarteLabel(rawLabel);
 
         // Joined table cell border
         doc.setFillColor(255, 255, 255);
@@ -689,13 +689,13 @@ export class PdfGenerator {
         doc.text(code, cx + 10, cyCard + 10.2);
         doc.text('Kandidatenblätter', cx + cellW - 4, cyCard + 10.2, { align: 'right' });
 
-        // Centered Monochrome Rounded-Ink-Frame Illustration
+        // Centered Monochrome Rounded-Ink-Frame Illustration (no text name below)
         const setNumMatch = exam.serialNumber.match(/(\d+)$/);
         const examSetNum = setNumMatch ? parseInt(setNumMatch[1], 10) : 1;
         const globalCardIdx = pageIdx * 6 + idx;
-        const artSize = pageIdx === 0 ? 44 : 48;
+        const artSize = pageIdx === 0 ? 48 : 52;
         const artX = cx + (cellW - artSize) / 2;
-        const artY = cyCard + 14.5;
+        const artY = cyCard + 11.8 + (cellH - 11.8 - artSize) / 2;
         this.drawBildkarteArtworkPdf(
           doc,
           artX,
@@ -705,13 +705,6 @@ export class PdfGenerator {
           examSetNum,
           globalCardIdx
         );
-
-        // Subtle caption below illustration
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(7.6);
-        doc.setTextColor(51, 65, 85);
-        const capLine = doc.splitTextToSize(title, cellW - 8)[0] || title;
-        doc.text(capLine, cx + cellW / 2, cyCard + cellH - 3.2, { align: 'center' });
       });
 
       recordFooter(`Teil 3 · Bildkarten ${pageIdx === 0 ? '1–6' : '7–12'}`);
@@ -945,7 +938,7 @@ export class PdfGenerator {
     doc.setTextColor(245, 158, 11);
     doc.text(
       `GESAMTAUSGABE • ${
-        scope === 'ANSWER_KEY' ? 'LÖSUNGEN & TIPPS' : '10 SPRECHEN-PRÜFUNGEN'
+        scope === 'ANSWER_KEY' ? 'LÖSUNGEN & TIPPS' : `${examSets.length} SPRECHEN-PRÜFUNGEN`
       }`,
       105,
       78,
@@ -1002,21 +995,68 @@ export class PdfGenerator {
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.8);
-    doc.text('Inhaltsverzeichnis der 10 Prüfungssätze:', this.MARGIN_LEFT, 165);
+    doc.text(`Inhaltsverzeichnis der ${examSets.length} Prüfungssätze:`, this.MARGIN_LEFT, 163);
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.6);
+    doc.setFontSize(7.1);
     doc.setTextColor(71, 85, 105);
 
-    let tocY = 172;
-    examSets.forEach((e, idx) => {
-      doc.text(
-        `Satz ${idx + 1} (${e.serialNumber}): ${e.title.slice(0, 72)}`,
-        this.MARGIN_LEFT + 4,
-        tocY
-      );
-      tocY += 5.4;
-    });
+    const useTwoColumns = examSets.length > 15;
+    if (!useTwoColumns) {
+      let tocY = 170;
+      examSets.forEach((e, idx) => {
+        const shortTitle = e.title.replace(/^GOETHE A1 PRÜFUNG\s*—\s*/i, '');
+        doc.text(
+          `Satz ${idx + 1} (${e.serialNumber}): ${shortTitle.slice(0, 68)}`,
+          this.MARGIN_LEFT + 2,
+          tocY
+        );
+        tocY += 5.4;
+      });
+    } else {
+      const colWidth = 88;
+      const col1X = this.MARGIN_LEFT + 1;
+      const col2X = this.MARGIN_LEFT + 92;
+      const rowsFirstPage = Math.ceil(Math.min(examSets.length, 32) / 2);
+      const rowStep = 5.6;
+
+      for (let idx = 0; idx < examSets.length; idx++) {
+        const e = examSets[idx];
+        const shortTitle = e.title
+          .replace(/^GOETHE A1 PRÜFUNG\s*—\s*Exam Set \d+:\s*/i, '')
+          .slice(0, 36);
+        const label = `Satz ${String(idx + 1).padStart(2, '0')} · ${shortTitle}`;
+
+        if (idx < rowsFirstPage * 2) {
+          const isRightCol = idx >= rowsFirstPage;
+          const row = isRightCol ? idx - rowsFirstPage : idx;
+          const x = isRightCol ? col2X : col1X;
+          const y = 170 + row * rowStep;
+          const line = doc.splitTextToSize(label, colWidth)[0] || label;
+          doc.text(line, x, y);
+        } else {
+          const extraIdx = idx - rowsFirstPage * 2;
+          if (extraIdx % 64 === 0) {
+            doc.addPage();
+            this.drawCornerMarks(doc);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.8);
+            doc.setTextColor(15, 23, 42);
+            doc.text('Inhaltsverzeichnis (Fortsetzung):', this.MARGIN_LEFT, 22);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.1);
+            doc.setTextColor(71, 85, 105);
+          }
+          const pageLocalIdx = extraIdx % 64;
+          const isRightCol = pageLocalIdx >= 32;
+          const row = isRightCol ? pageLocalIdx - 32 : pageLocalIdx;
+          const x = isRightCol ? col2X : col1X;
+          const y = 30 + row * 7.2;
+          const line = doc.splitTextToSize(label, colWidth)[0] || label;
+          doc.text(line, x, y);
+        }
+      }
+    }
 
     examSets.forEach((exam, index) => {
       doc.addPage();

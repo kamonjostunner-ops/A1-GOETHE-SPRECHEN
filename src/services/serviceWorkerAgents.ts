@@ -1,5 +1,6 @@
 import { AppExamSettings, ExamSet, ExportScope } from '../types/exam';
 import { ExamExportManager } from './exportManager';
+import { preloadTeil3ArtworkCache } from './teil3ImageCache';
 
 /**
  * Interface for Audit Diagnostics returned by Agent 1
@@ -212,6 +213,7 @@ export class DocumentConversionAndExportAgent {
     settings: AppExamSettings
   ): Promise<ConversionTaskLog> {
     const start = performance.now();
+    await preloadTeil3ArtworkCache();
     const result = ExamExportManager.downloadDirectPdf(examSet, scope, settings);
     const elapsed = Math.round(performance.now() - start);
 

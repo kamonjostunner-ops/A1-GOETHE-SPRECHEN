@@ -3,7 +3,12 @@ import { ALL_EXAM_SETS, EXAM_SETS } from '../data/examSets';
 import { AudioEngineMode, AudioPlayerState, audioPlayer } from '../services/audioPlayer';
 import { ExamExportManager } from '../services/exportManager';
 import { geminiService } from '../services/geminiService';
-import { preloadTeil3ArtworkCache } from '../services/teil3ImageCache';
+import {
+  ArtworkCacheStatus,
+  getArtworkCacheStatus,
+  preloadTeil3ArtworkCache,
+  subscribeArtworkCacheStatus,
+} from '../services/teil3ImageCache';
 import {
   AppExamSettings,
   AppLanguage,
@@ -107,32 +112,35 @@ interface ExamContextType {
   isReplicating: boolean;
   startFormatReplication: () => Promise<void>;
 
-  // Download dialog (PDF & HTML/ZIP of PDFs only)
+  // Download state & readiness
   downloadResult: DownloadResult | null;
   dismissDownloadResult: () => void;
-  downloadPdf: (exam: ExamSet, scope?: ExportScope) => DownloadResult;
+  exportReadyStatus: ArtworkCacheStatus;
+  isExportReady: boolean;
+  isPreparingDownload: boolean;
+  downloadPdf: (exam: ExamSet, scope?: ExportScope) => Promise<DownloadResult>;
   downloadDirectPdf: (
     exam: ExamSet,
     scope?: ExportScope,
     overrideIncludeAnswers?: boolean
-  ) => DownloadResult;
-  downloadSolutionPdf: (exam: ExamSet, scope?: ExportScope) => DownloadResult;
-  downloadHtml: (exam: ExamSet, scope?: ExportScope) => DownloadResult;
+  ) => Promise<DownloadResult>;
+  downloadSolutionPdf: (exam: ExamSet, scope?: ExportScope) => Promise<DownloadResult>;
+  downloadHtml: (exam: ExamSet, scope?: ExportScope) => Promise<DownloadResult>;
   downloadBatchPdf: (
     scope?: ExportScope,
     customSets?: ExamSet[],
     overrideIncludeAnswers?: boolean
-  ) => DownloadResult;
+  ) => Promise<DownloadResult>;
   downloadOmnibusPdf: (
     scope?: ExportScope,
     customSets?: ExamSet[],
     overrideIncludeAnswers?: boolean
-  ) => DownloadResult;
+  ) => Promise<DownloadResult>;
   downloadBatchHtml: (
     scope?: ExportScope,
     customSets?: ExamSet[],
     overrideIncludeAnswers?: boolean
-  ) => DownloadResult;
+  ) => Promise<DownloadResult>;
   downloadBatchZip: (
     scope?: ExportScope,
     customSets?: ExamSet[],
@@ -156,7 +164,7 @@ function loadStoredSets(storageKey: string, defaults: ExamSet[]): ExamSet[] {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed) && parsed.length > 0) {
         const defaultBySerial = new Map(defaults.map((d) => [d.serialNumber, d]));
-        return parsed.map((s: any) => {
+        const loaded = parsed.map((s: any) => {
           const def = defaultBySerial.get(s.serialNumber);
           return {
             serialNumber: s.serialNumber || def?.serialNumber || 'DE-A1-SP-01',
@@ -170,6 +178,10 @@ function loadStoredSets(storageKey: string, defaults: ExamSet[]): ExamSet[] {
                 : def?.sprechenTeile || [],
           };
         });
+        // Ensure all official exam sets are always present and ready for download
+        const loadedSerials = new Set(loaded.map((l) => l.serialNumber));
+        const missingDefaults = defaults.filter((d) => !loadedSerials.has(d.serialNumber));
+        return [...loaded, ...missingDefaults];
       }
     }
   } catch (e) {
@@ -220,8 +232,12 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [replicationOutput, setReplicationOutput] = useState('');
   const [isReplicating, setIsReplicating] = useState(false);
 
-  // Download state
+  // Download state & artwork cache readiness
   const [downloadResult, setDownloadResult] = useState<DownloadResult | null>(null);
+  const [exportReadyStatus, setExportReadyStatus] = useState<ArtworkCacheStatus>(() =>
+    getArtworkCacheStatus()
+  );
+  const [isPreparingDownload, setIsPreparingDownload] = useState<boolean>(false);
 
   // Settings
   const [settings, setSettings] = useState<AppExamSettings>(() => {
@@ -270,9 +286,13 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setAudioEngineModeState('studio');
       }
     });
+    const unsubArtwork = subscribeArtworkCacheStatus((st) => {
+      setExportReadyStatus(st);
+    });
     void preloadTeil3ArtworkCache();
     return () => {
       unsub();
+      unsubArtwork();
     };
   }, []);
 
@@ -487,17 +507,29 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return examSets;
   };
 
-  const downloadPdf = (exam: ExamSet, scope: ExportScope = 'FULL_BOOKLET') => {
+  const ensureArtworkReadyForDownload = async () => {
+    if (getArtworkCacheStatus().ready) return;
+    setIsPreparingDownload(true);
+    try {
+      await preloadTeil3ArtworkCache();
+    } finally {
+      setIsPreparingDownload(false);
+    }
+  };
+
+  const downloadPdf = async (exam: ExamSet, scope: ExportScope = 'FULL_BOOKLET') => {
+    await ensureArtworkReadyForDownload();
     const res = ExamExportManager.printOrSaveA4Pdf(exam, scope, settings);
     setDownloadResult(res);
     return res;
   };
 
-  const downloadDirectPdf = (
+  const downloadDirectPdf = async (
     exam: ExamSet,
     scope: ExportScope = 'FULL_BOOKLET',
     overrideIncludeAnswers?: boolean
   ) => {
+    await ensureArtworkReadyForDownload();
     const res = ExamExportManager.downloadDirectPdf(
       exam,
       scope,
@@ -508,23 +540,26 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res;
   };
 
-  const downloadSolutionPdf = (exam: ExamSet, scope: ExportScope = 'FULL_BOOKLET') => {
+  const downloadSolutionPdf = async (exam: ExamSet, scope: ExportScope = 'FULL_BOOKLET') => {
+    await ensureArtworkReadyForDownload();
     const res = ExamExportManager.downloadSolutionPdf(exam, scope, settings);
     setDownloadResult(res);
     return res;
   };
 
-  const downloadHtml = (exam: ExamSet, scope: ExportScope = 'FULL_BOOKLET') => {
+  const downloadHtml = async (exam: ExamSet, scope: ExportScope = 'FULL_BOOKLET') => {
+    await ensureArtworkReadyForDownload();
     const res = ExamExportManager.downloadHtml(exam, scope, settings);
     setDownloadResult(res);
     return res;
   };
 
-  const downloadBatchPdf = (
+  const downloadBatchPdf = async (
     scope: ExportScope = selectedModule,
     customSets?: ExamSet[],
     overrideIncludeAnswers: boolean = false
   ) => {
+    await ensureArtworkReadyForDownload();
     const sets = resolveBatchSets(scope, customSets);
     const res = ExamExportManager.printOrSaveModuleBatchPdf(
       sets,
@@ -536,11 +571,12 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res;
   };
 
-  const downloadOmnibusPdf = (
+  const downloadOmnibusPdf = async (
     scope: ExportScope = selectedModule,
     customSets?: ExamSet[],
     overrideIncludeAnswers: boolean = false
   ) => {
+    await ensureArtworkReadyForDownload();
     const sets = resolveBatchSets(scope, customSets);
     const res = ExamExportManager.downloadOmnibusPdf(
       sets,
@@ -552,11 +588,12 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res;
   };
 
-  const downloadBatchHtml = (
+  const downloadBatchHtml = async (
     scope: ExportScope = selectedModule,
     customSets?: ExamSet[],
     overrideIncludeAnswers: boolean = false
   ) => {
+    await ensureArtworkReadyForDownload();
     const sets = resolveBatchSets(scope, customSets);
     const res = ExamExportManager.downloadModuleBatchHtml(
       sets,
@@ -573,15 +610,20 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
     customSets?: ExamSet[],
     overrideIncludeAnswers: boolean = false
   ) => {
-    const sets = resolveBatchSets(scope, customSets);
-    const res = await ExamExportManager.downloadModuleBatchZip(
-      sets,
-      scope,
-      settings,
-      overrideIncludeAnswers
-    );
-    setDownloadResult(res);
-    return res;
+    setIsPreparingDownload(true);
+    try {
+      const sets = resolveBatchSets(scope, customSets);
+      const res = await ExamExportManager.downloadModuleBatchZip(
+        sets,
+        scope,
+        settings,
+        overrideIncludeAnswers
+      );
+      setDownloadResult(res);
+      return res;
+    } finally {
+      setIsPreparingDownload(false);
+    }
   };
 
   const downloadAudioTrack = (fileName: string, transcript: string) => {
@@ -691,6 +733,9 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
       startFormatReplication,
       downloadResult,
       dismissDownloadResult,
+      exportReadyStatus,
+      isExportReady: exportReadyStatus.ready,
+      isPreparingDownload,
       downloadPdf,
       downloadDirectPdf,
       downloadSolutionPdf,
@@ -727,6 +772,8 @@ export const ExamProvider: React.FC<{ children: React.ReactNode }> = ({ children
       replicationOutput,
       isReplicating,
       downloadResult,
+      exportReadyStatus,
+      isPreparingDownload,
     ]
   );
 
