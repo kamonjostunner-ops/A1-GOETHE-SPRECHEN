@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Copy,
   Download,
   Eye,
   EyeOff,
@@ -15,13 +14,12 @@ import {
   FileDown,
   Loader2,
   Printer,
-  RotateCcw,
   Search,
   SlidersHorizontal,
   X,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
+import { A4PagePreviewCards } from '../components/A4PagePreviewCards';
+import { A4PreviewViewer } from '../components/A4PreviewViewer';
 import { TopNavBar } from '../components/TopNavBar';
 import { useExam } from '../context/ExamContext';
 import { AppStrings } from '../data/appStrings';
@@ -53,13 +51,10 @@ export const DownloadScreen: React.FC = () => {
 
   const lang = settings.appLanguage;
   const previewSectionRef = useRef<HTMLDivElement | null>(null);
-  const previewIframeRef = useRef<HTMLIFrameElement | null>(null);
 
   // Single Exam Studio State
   const [singleScope, setSingleScope] = useState<ExportScope>('FULL_BOOKLET');
   const [showLivePreview, setShowLivePreview] = useState<boolean>(false);
-  const [previewZoom, setPreviewZoom] = useState<number>(1.0);
-  const [copiedHtml, setCopiedHtml] = useState<boolean>(false);
 
   // Batch Export Studio State
   const [batchScope, setBatchScope] = useState<ExportScope>('FULL_BOOKLET');
@@ -109,17 +104,6 @@ export const DownloadScreen: React.FC = () => {
     return ExamExportManager.generateHtmlExport(selectedExam, singleScope, settings);
   }, [showLivePreview, selectedExam, singleScope, settings, isExportReady]);
 
-  const applyIframeZoom = () => {
-    const doc = previewIframeRef.current?.contentDocument;
-    if (doc?.documentElement) {
-      doc.documentElement.style.zoom = String(previewZoom);
-    }
-  };
-
-  useEffect(() => {
-    applyIframeZoom();
-  }, [previewZoom, showLivePreview]);
-
   const handleStepExam = (delta: number) => {
     if (allExamSets.length === 0) return;
     const nextIdx = (currentExamIndex + delta + allExamSets.length) % allExamSets.length;
@@ -133,13 +117,6 @@ export const DownloadScreen: React.FC = () => {
     setTimeout(() => {
       previewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
-  };
-
-  const handleCopyPreviewHtml = () => {
-    if (!previewHtml) return;
-    navigator.clipboard.writeText(previewHtml);
-    setCopiedHtml(true);
-    setTimeout(() => setCopiedHtml(false), 2000);
   };
 
   const toggleBatchSerial = (serial: string) => {
@@ -786,99 +763,75 @@ export const DownloadScreen: React.FC = () => {
           </section>
         </div>
 
-        {/* Embedded A4 Live Preview Section */}
+        {/* Embedded Enhanced A4 Live Preview Section */}
         {showLivePreview && (
           <section
             ref={previewSectionRef}
             className="rounded-2xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900 overflow-hidden"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-950/60">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  {lang === 'en' ? 'Authentic DIN A4 Preview' : 'Amtliche DIN A4 Vorschau'} —{' '}
-                  <span className="font-mono">{selectedExam.serialNumber}</span> (
-                  {scopeLabelText(singleScope)})
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {selectedExam.title}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Zoom Controls */}
-                <div className="flex items-center gap-0.5 rounded-lg border border-slate-300 bg-white px-1.5 py-0.5 dark:border-slate-700 dark:bg-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(2))))}
-                    disabled={previewZoom <= 0.6}
-                    className="rounded p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-700"
-                    title={lang === 'en' ? 'Zoom out' : 'Verkleinern'}
-                    aria-label="Zoom out"
-                  >
-                    <ZoomOut className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="min-w-[42px] text-center font-mono text-[11px] font-bold text-slate-800 tabular-nums dark:text-amber-300">
-                    {Math.round(previewZoom * 100)}%
+            <A4PreviewViewer
+              html={previewHtml}
+              title={`Authentic A4 Document Preview — ${selectedExam.serialNumber}`}
+              lang={lang}
+              marginMm={settings.a4MarginMm}
+              onChangeMarginMm={(mm) => updateSettings({ a4MarginMm: mm })}
+              onDownloadPdf={() => downloadDirectPdf(selectedExam, singleScope)}
+              onPrint={() => downloadPdf(selectedExam, singleScope)}
+              onDownloadHtml={() => downloadHtml(selectedExam, singleScope)}
+              onPrevExam={allExamSets.length > 1 ? () => handleStepExam(-1) : undefined}
+              onNextExam={allExamSets.length > 1 ? () => handleStepExam(1) : undefined}
+              examCounterLabel={
+                allExamSets.length > 1
+                  ? `${selectedExam.serialNumber} (${currentExamIndex + 1}/${allExamSets.length})`
+                  : selectedExam.serialNumber
+              }
+              onClose={() => setShowLivePreview(false)}
+              minHeightClass="h-[720px]"
+              headerLeftSlot={
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="font-bold text-slate-800 dark:text-white mr-1">
+                    {lang === 'en' ? 'Preview' : 'Vorschau'}:
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(2))))}
-                    disabled={previewZoom >= 1.4}
-                    className="rounded p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-700"
-                    title={lang === 'en' ? 'Zoom in' : 'Vergrößern'}
-                    aria-label="Zoom in"
-                  >
-                    <ZoomIn className="h-3.5 w-3.5" />
-                  </button>
-                  {previewZoom !== 1.0 && (
+                  {(['FULL_BOOKLET', 'SPRECHEN', 'ANSWER_KEY'] as ExportScope[]).map((sc) => (
                     <button
+                      key={sc}
                       type="button"
-                      onClick={() => setPreviewZoom(1.0)}
-                      className="ml-0.5 border-l border-slate-200 pl-1.5 pr-1 text-[10px] font-bold text-slate-500 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400 dark:hover:text-white"
-                      title={lang === 'en' ? 'Reset zoom' : 'Zurücksetzen'}
-                      aria-label="Reset zoom"
+                      onClick={() => setSingleScope(sc)}
+                      className={`rounded-md px-2 py-1 text-[11px] font-bold transition ${
+                        singleScope === sc
+                          ? sc === 'ANSWER_KEY'
+                            ? 'bg-emerald-700 text-white'
+                            : 'bg-blue-900 text-white'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                      }`}
                     >
-                      <RotateCcw className="h-3 w-3" />
+                      {sc === 'FULL_BOOKLET'
+                        ? lang === 'en'
+                          ? 'Booklet'
+                          : 'Komplettheft'
+                        : sc === 'SPRECHEN'
+                        ? 'Sprechen'
+                        : scopeLabelText(sc)}
                     </button>
-                  )}
+                  ))}
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleCopyPreviewHtml}
-                  className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>{copiedHtml ? (lang === 'en' ? 'Copied' : 'Kopiert') : 'HTML'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => downloadDirectPdf(selectedExam, singleScope)}
-                  className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-red-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-800"
-                >
-                  <FileDown className="h-3.5 w-3.5" />
-                  <span>PDF</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowLivePreview(false)}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800"
-                  aria-label={AppStrings.close(lang)}
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-            <div className="h-[640px] w-full bg-slate-200 p-3 sm:p-5 dark:bg-slate-950">
-              <iframe
-                ref={previewIframeRef}
-                onLoad={applyIframeZoom}
-                title="Authentic A4 Document Preview"
-                srcDoc={previewHtml}
-                className="mx-auto h-full w-full max-w-[850px] rounded border border-slate-300 bg-white shadow-lg"
-                sandbox="allow-same-origin allow-scripts"
-              />
-            </div>
+              }
+            />
           </section>
+        )}
+
+        {/* Outside Stacked A4 Page Preview Cards (always visible without opening a modal) */}
+        {!showLivePreview && (
+          <A4PagePreviewCards
+            examSets={allExamSets}
+            selectedExam={selectedExam}
+            onSelectExam={(exam) => selectExam(exam)}
+            settings={settings}
+            isExportReady={isExportReady}
+            initialScope={singleScope}
+            onOpenFullPreview={(exam, scope) => handleOpenPreviewFor(exam, scope)}
+            onDownloadPdf={(exam, scope) => downloadDirectPdf(exam, scope)}
+          />
         )}
 
         {/* Quick Download Catalog for All Exam Sets */}

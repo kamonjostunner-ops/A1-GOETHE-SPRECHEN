@@ -1171,12 +1171,16 @@ export class ExamExportManager {
       })
       .join('');
 
+    const marginMm = Math.max(8, Math.min(30, Math.round(settings.a4MarginMm || 15)));
+
     return `<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="utf-8">
   <title>GOETHE A1 PRÜFUNG - Gesamtausgabe (${examSets.length} Sätze)</title>
-  <style>${this.GOETHE_A4_CSS}</style>
+  <style>${this.GOETHE_A4_CSS}
+    @page { size: A4 portrait; margin: ${marginMm}mm; }
+  </style>
 </head>
 <body>${coverHtml}${setsContent}</body>
 </html>`;
@@ -1185,11 +1189,12 @@ export class ExamExportManager {
   public static generateHtmlExport(
     examSet: ExamSet,
     scope: ExportScope,
-    _settings: AppExamSettings
+    settings: AppExamSettings
   ): string {
     const isAnswerKeyOnly = scope === 'ANSWER_KEY';
     const setNumMatch = examSet.serialNumber.match(/(\d+)$/);
     const setNum = setNumMatch ? parseInt(setNumMatch[1], 10) : 1;
+    const marginMm = Math.max(8, Math.min(30, Math.round(settings.a4MarginMm || 15)));
     const content = isAnswerKeyOnly
       ? this.buildAnswerKeySectionHtml(examSet, 'GOETHE A1 PRÜFUNG · LÖSUNGSSCHLÜSSEL', false)
       : `${this.buildCoverPageHtml(examSet, setNum, false, 6)}${this.buildSprechenPagesHtml(examSet, true, 1, 6)}`;
@@ -1199,7 +1204,9 @@ export class ExamExportManager {
 <head>
   <meta charset="utf-8">
   <title>${this.escapeHtml(examSet.title)} - GOETHE A1 PRÜFUNG</title>
-  <style>${this.GOETHE_A4_CSS}</style>
+  <style>${this.GOETHE_A4_CSS}
+    @page { size: A4 portrait; margin: ${marginMm}mm; }
+  </style>
 </head>
 <body>${content}</body>
 </html>`;

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import {
+  Contrast,
   PenLine,
   Printer,
+  Ruler,
   Save,
   ZoomIn,
   ZoomOut,
@@ -40,6 +42,8 @@ export const A4LiveExamEditor: React.FC<A4LiveExamEditorProps> = ({
   const [activeModuleFilter, setActiveModuleFilter] = useState<'ALL' | 'SPRECHEN'>('ALL');
   const [zoomScale, setZoomScale] = useState<number>(0.88);
   const [editModeActive, setEditModeActive] = useState<boolean>(true);
+  const [grayscaleProof, setGrayscaleProof] = useState<boolean>(false);
+  const [showMarginGuide, setShowMarginGuide] = useState<boolean>(false);
   const [activeEditingField, setActiveEditingField] = useState<string | null>(null);
 
   const setNumMatch = exam.serialNumber.match(/(\d+)$/);
@@ -198,9 +202,9 @@ export const A4LiveExamEditor: React.FC<A4LiveExamEditorProps> = ({
           <div className="flex items-center gap-1 rounded-lg bg-slate-800 px-2 py-1 text-xs">
             <button
               type="button"
-              onClick={() => setZoomScale((z) => Math.max(0.6, Number((z - 0.08).toFixed(2))))}
+              onClick={() => setZoomScale((z) => Math.max(0.5, Number((z - 0.1).toFixed(2))))}
               className="p-1 hover:text-amber-400 text-slate-300"
-              title="Verkleinern"
+              title={lang === 'en' ? 'Zoom out' : 'Verkleinern'}
               aria-label="Zoom out"
             >
               <ZoomOut className="h-3.5 w-3.5" />
@@ -210,9 +214,9 @@ export const A4LiveExamEditor: React.FC<A4LiveExamEditorProps> = ({
             </span>
             <button
               type="button"
-              onClick={() => setZoomScale((z) => Math.min(1.4, Number((z + 0.08).toFixed(2))))}
+              onClick={() => setZoomScale((z) => Math.min(1.6, Number((z + 0.1).toFixed(2))))}
               className="p-1 hover:text-amber-400 text-slate-300"
-              title="Vergrößern"
+              title={lang === 'en' ? 'Zoom in' : 'Vergrößern'}
               aria-label="Zoom in"
             >
               <ZoomIn className="h-3.5 w-3.5" />
@@ -221,11 +225,39 @@ export const A4LiveExamEditor: React.FC<A4LiveExamEditorProps> = ({
               type="button"
               onClick={() => setZoomScale(0.88)}
               className="text-[10px] text-slate-400 hover:text-white ml-1 px-1 border-l border-slate-700 whitespace-nowrap"
-              title="Standard Zoom"
+              title={lang === 'en' ? 'Reset zoom' : 'Standard Zoom'}
             >
               Fit
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowMarginGuide((v) => !v)}
+            className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold transition ${
+              showMarginGuide
+                ? 'bg-red-600 text-white shadow-xs'
+                : 'bg-slate-800 text-slate-300 hover:text-white'
+            }`}
+            title={lang === 'en' ? 'Toggle DIN A4 margin guides' : 'DIN A4 Randhilfslinien'}
+          >
+            <Ruler className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">{lang === 'en' ? 'Margins' : 'Ränder'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setGrayscaleProof((v) => !v)}
+            className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold transition ${
+              grayscaleProof
+                ? 'bg-slate-100 text-slate-950 shadow-xs'
+                : 'bg-slate-800 text-slate-300 hover:text-white'
+            }`}
+            title={lang === 'en' ? 'Simulate B&W photocopy print' : 'S/W-Kopiervorschau simulieren'}
+          >
+            <Contrast className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">{lang === 'en' ? 'B&W' : 'S/W'}</span>
+          </button>
 
           <button
             type="button"
@@ -298,8 +330,13 @@ export const A4LiveExamEditor: React.FC<A4LiveExamEditorProps> = ({
             transform: `scale(${zoomScale})`,
             transformOrigin: 'top center',
             transition: 'transform 0.15s ease-out',
+            filter: grayscaleProof ? 'grayscale(100%) contrast(1.08)' : undefined,
           }}
-          className="space-y-10"
+          className={`space-y-10 ${
+            showMarginGuide
+              ? '[&_article]:outline-2 [&_article]:outline-dashed [&_article]:outline-red-500/70 [&_article]:-outline-offset-[18mm]'
+              : ''
+          }`}
         >
           {/* ======================================================= */}
           {/* PAGE 1: CLEAN START DEUTSCH 1 COVER                     */}

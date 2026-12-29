@@ -1,19 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   Check,
   CheckCircle,
-  Copy,
   Download,
   Eye,
   FileDown,
   Loader2,
   Printer,
-  RotateCcw,
   X,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
+import { A4PreviewViewer } from './A4PreviewViewer';
 import { useExam } from '../context/ExamContext';
 import { ExamExportManager } from '../services/exportManager';
 import { ExportScope } from '../types/exam';
@@ -33,6 +30,7 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
     examSets,
     allExamSets,
     settings,
+    updateSettings,
     isExportReady,
     downloadBatchPdf,
     downloadOmnibusPdf,
@@ -42,11 +40,10 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
   } = useExam();
 
   const lang = settings.appLanguage;
-  const previewIframeRef = useRef<HTMLIFrameElement | null>(null);
   const [selectedScope, setSelectedScope] = useState<ExportScope>(initialModule);
   const [activeTab, setActiveTab] = useState<'OPTIONS' | 'PREVIEW'>('OPTIONS');
-  const [previewZoom, setPreviewZoom] = useState<number>(1.0);
   const [includeAnswers, setIncludeAnswers] = useState<boolean>(false);
+  const [previewLimit, setPreviewLimit] = useState<number>(3);
 
   const availableSets = useMemo(() => {
     return selectedScope === 'SPRECHEN' ? examSets : allExamSets;
@@ -57,7 +54,6 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
   );
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [actionMessage, setActionMessage] = useState<string>('');
-  const [copiedHtml, setCopiedHtml] = useState<boolean>(false);
 
   useEffect(() => {
     setSelectedSetSerials(availableSets.map((e) => e.serialNumber));
@@ -67,21 +63,18 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
     return availableSets.filter((e) => selectedSetSerials.includes(e.serialNumber));
   }, [availableSets, selectedSetSerials]);
 
+  const previewSets = useMemo(() => {
+    return previewLimit === 0 ? targetExamSets : targetExamSets.slice(0, previewLimit);
+  }, [targetExamSets, previewLimit]);
+
   const previewHtml = useMemo(() => {
     return ExamExportManager.generateBatchModuleHtml(
-      targetExamSets.slice(0, 3),
+      previewSets,
       selectedScope,
       settings,
       includeAnswers
     );
-  }, [targetExamSets, selectedScope, settings, includeAnswers, isExportReady]);
-
-  const applyIframeZoom = () => {
-    const doc = previewIframeRef.current?.contentDocument;
-    if (doc?.documentElement) {
-      doc.documentElement.style.zoom = String(previewZoom);
-    }
-  };
+  }, [previewSets, selectedScope, settings, includeAnswers, isExportReady]);
 
   useEffect(() => {
     if (isOpen) {
@@ -89,10 +82,6 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
       setActiveTab('OPTIONS');
     }
   }, [isOpen, initialModule]);
-
-  useEffect(() => {
-    applyIframeZoom();
-  }, [previewZoom, activeTab]);
 
   if (!isOpen) return null;
 
@@ -190,12 +179,6 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
     }
   };
 
-  const handleCopyHtml = () => {
-    navigator.clipboard.writeText(previewHtml);
-    setCopiedHtml(true);
-    setTimeout(() => setCopiedHtml(false), 2500);
-  };
-
   const scopeTitle =
     selectedScope === 'SPRECHEN'
       ? 'GOETHE A1 PRÜFUNG (Sprechen)'
@@ -212,7 +195,7 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
       <div
         className={`my-auto w-full transition-all duration-200 rounded-2xl bg-white shadow-2xl dark:bg-slate-900 dark:text-white flex flex-col ${
           activeTab === 'PREVIEW'
-            ? 'max-w-5xl h-[92vh]'
+            ? 'max-w-[96vw] xl:max-w-7xl h-[94vh]'
             : 'max-w-2xl max-h-[92vh] overflow-y-auto'
         }`}
       >
@@ -499,80 +482,63 @@ export const BatchModuleDownloadDialog: React.FC<BatchModuleDownloadDialogProps>
             </div>
           </div>
         ) : (
-          /* Live A4 Preview Tab */
-          <div className="flex-1 flex flex-col min-h-0 p-4">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-slate-500">
-                {lang === 'en'
-                  ? 'Showing high-fidelity DIN A4 rendering (first sets sample):'
-                  : 'Amtliche DIN A4 Druckansicht mit echten Seitenumbrüchen:'}
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-0.5 rounded-lg border border-slate-300 bg-slate-50 px-1.5 py-0.5 dark:border-slate-700 dark:bg-slate-800">
+          /* Enhanced Live A4 Batch Preview Tab */
+          <A4PreviewViewer
+            html={previewHtml}
+            title="Batch Exam Preview"
+            lang={lang}
+            marginMm={settings.a4MarginMm}
+            onChangeMarginMm={(mm) => updateSettings({ a4MarginMm: mm })}
+            onDownloadPdf={handleDownloadOmnibusPdf}
+            onPrint={handleDownloadPdf}
+            onDownloadHtml={handleDownloadHtml}
+            minHeightClass="min-h-0"
+            headerLeftSlot={
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="font-semibold text-slate-500 dark:text-slate-400 text-[11px]">
+                  {lang === 'en' ? 'Preview sets:' : 'Vorschau-Umfang:'}
+                </span>
+                {[
+                  { value: 3, label: lang === 'en' ? 'First 3' : 'Erste 3' },
+                  { value: 5, label: lang === 'en' ? 'First 5' : 'Erste 5' },
+                  {
+                    value: 0,
+                    label: lang === 'en' ? `All (${targetExamSets.length})` : `Alle (${targetExamSets.length})`,
+                  },
+                ].map((opt) => (
                   <button
+                    key={opt.value}
                     type="button"
-                    onClick={() => setPreviewZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(2))))}
-                    disabled={previewZoom <= 0.6}
-                    className="rounded p-1 text-slate-600 hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-700"
-                    title={lang === 'en' ? 'Zoom out' : 'Verkleinern'}
-                    aria-label="Zoom out"
+                    onClick={() => setPreviewLimit(opt.value)}
+                    className={`rounded-md px-2 py-1 text-[11px] font-bold transition ${
+                      previewLimit === opt.value
+                        ? 'bg-blue-900 text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    }`}
                   >
-                    <ZoomOut className="h-3.5 w-3.5" />
+                    {opt.label}
                   </button>
-                  <span className="min-w-[40px] text-center font-mono text-[11px] font-bold text-slate-800 tabular-nums dark:text-amber-300">
-                    {Math.round(previewZoom * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(2))))}
-                    disabled={previewZoom >= 1.4}
-                    className="rounded p-1 text-slate-600 hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-700"
-                    title={lang === 'en' ? 'Zoom in' : 'Vergrößern'}
-                    aria-label="Zoom in"
-                  >
-                    <ZoomIn className="h-3.5 w-3.5" />
-                  </button>
-                  {previewZoom !== 1.0 && (
-                    <button
-                      type="button"
-                      onClick={() => setPreviewZoom(1.0)}
-                      className="ml-0.5 border-l border-slate-200 pl-1.5 pr-1 text-[10px] font-bold text-slate-500 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400 dark:hover:text-white"
-                      title={lang === 'en' ? 'Reset zoom' : 'Zurücksetzen'}
-                      aria-label="Reset zoom"
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
-
+                ))}
                 <button
-                  onClick={handleCopyHtml}
-                  className="flex items-center gap-1 rounded bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 whitespace-nowrap"
+                  type="button"
+                  onClick={() => setIncludeAnswers((prev) => !prev)}
+                  className={`ml-1 rounded-md px-2 py-1 text-[11px] font-bold transition border ${
+                    includeAnswers
+                      ? 'border-emerald-700 bg-emerald-700 text-white'
+                      : 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                  }`}
                 >
-                  <Copy className="h-3 w-3" />
-                  <span>{copiedHtml ? 'Kopiert!' : 'HTML kopieren'}</span>
-                </button>
-                <button
-                  onClick={handleDownloadPdf}
-                  className="flex items-center gap-1 rounded bg-red-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-800 whitespace-nowrap"
-                >
-                  <Printer className="h-3 w-3" />
-                  <span>PDF Drucken</span>
+                  {includeAnswers
+                    ? lang === 'en'
+                      ? 'With Answers'
+                      : 'Mit Lösungen'
+                    : lang === 'en'
+                    ? '+ Answers'
+                    : '+ Lösungen'}
                 </button>
               </div>
-            </div>
-
-            <div className="flex-1 rounded-xl border border-slate-200 bg-slate-100 p-2 dark:border-slate-800 dark:bg-slate-950 overflow-hidden flex">
-              <iframe
-                ref={previewIframeRef}
-                onLoad={applyIframeZoom}
-                title="Batch Exam Preview"
-                srcDoc={previewHtml}
-                className="w-full h-full rounded border-0 bg-white shadow-inner"
-                sandbox="allow-same-origin allow-scripts"
-              />
-            </div>
-          </div>
+            }
+          />
         )}
       </div>
     </div>

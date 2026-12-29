@@ -1,21 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   BookOpen,
   CheckCircle,
-  Copy,
   Download,
   Eye,
   FileCheck2,
   FileDown,
   FileText,
   Printer,
-  RotateCcw,
   ShieldCheck,
   X,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
+import { A4PreviewViewer } from './A4PreviewViewer';
 import { BatchModuleDownloadDialog } from './BatchModuleDownloadDialog';
 import { useExam } from '../context/ExamContext';
 import { AppStrings } from '../data/appStrings';
@@ -40,6 +37,7 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
   const {
     examSets,
     settings,
+    updateSettings,
     downloadResult,
     dismissDownloadResult,
     isExportReady,
@@ -50,35 +48,28 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
     downloadHtml,
   } = useExam();
   const lang = settings.appLanguage;
-  const previewIframeRef = useRef<HTMLIFrameElement | null>(null);
   const [selectedScope, setSelectedScope] = useState<ExportScope>(initialScope);
   const [activeTab, setActiveTab] = useState<'OPTIONS' | 'PREVIEW'>(initialTab);
-  const [previewZoom, setPreviewZoom] = useState<number>(1.0);
-  const [copiedHtml, setCopiedHtml] = useState(false);
+  const [activeExam, setActiveExam] = useState<ExamSet>(examSet);
   const [showBatchModal, setShowBatchModal] = useState(false);
+
+  const activeExamIdx = useMemo(() => {
+    const idx = examSets.findIndex((e) => e.serialNumber === activeExam.serialNumber);
+    return idx >= 0 ? idx : 0;
+  }, [examSets, activeExam.serialNumber]);
 
   // Generate authentic preview HTML
   const previewHtml = useMemo(() => {
-    return ExamExportManager.generateHtmlExport(examSet, selectedScope, settings);
-  }, [examSet, selectedScope, settings, isExportReady]);
-
-  const applyIframeZoom = () => {
-    const doc = previewIframeRef.current?.contentDocument;
-    if (doc?.documentElement) {
-      doc.documentElement.style.zoom = String(previewZoom);
-    }
-  };
+    return ExamExportManager.generateHtmlExport(activeExam, selectedScope, settings);
+  }, [activeExam, selectedScope, settings, isExportReady]);
 
   useEffect(() => {
     if (isOpen) {
       setSelectedScope(initialScope);
       setActiveTab(initialTab);
+      setActiveExam(examSet);
     }
-  }, [isOpen, initialScope, initialTab]);
-
-  useEffect(() => {
-    applyIframeZoom();
-  }, [previewZoom, activeTab]);
+  }, [isOpen, initialScope, initialTab, examSet]);
 
   if (!isOpen) return null;
 
@@ -87,10 +78,10 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
     onClose();
   };
 
-  const handleCopyHtml = () => {
-    navigator.clipboard.writeText(previewHtml);
-    setCopiedHtml(true);
-    setTimeout(() => setCopiedHtml(false), 2500);
+  const handleStepExam = (delta: number) => {
+    if (examSets.length === 0) return;
+    const nextIdx = (activeExamIdx + delta + examSets.length) % examSets.length;
+    setActiveExam(examSets[nextIdx]);
   };
 
   const isFullBooklet = selectedScope === 'FULL_BOOKLET';
@@ -100,7 +91,7 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
       <div
         className={`my-auto w-full transition-all duration-200 rounded-2xl bg-white shadow-2xl dark:bg-slate-900 dark:text-white flex flex-col ${
           activeTab === 'PREVIEW'
-            ? 'max-w-5xl h-[92vh]'
+            ? 'max-w-[96vw] xl:max-w-7xl h-[94vh]'
             : 'max-w-xl max-h-[92vh] overflow-y-auto'
         }`}
       >
@@ -122,7 +113,7 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
                 </h3>
               </div>
               <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                {examSet.serialNumber} &bull; {examSet.title}
+                {activeExam.serialNumber} &bull; {activeExam.title}
               </p>
             </div>
           </div>
@@ -508,147 +499,61 @@ export const DownloadExamDialog: React.FC<DownloadExamDialogProps> = ({
           </div>
         )}
 
-        {/* Tab 2: Authentic A4 Live Preview Pane */}
+        {/* Tab 2: Enhanced Authentic A4 Live Preview Pane */}
         {activeTab === 'PREVIEW' && (
-          <div className="flex-1 flex flex-col min-h-0 bg-slate-100 dark:bg-slate-950">
-            {/* Preview Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900 shrink-0">
-              {/* Scope Pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
-                <span className="font-bold text-slate-500 dark:text-slate-400 mr-1 text-[11px]">
-                  {lang === 'en' ? 'Scope:' : 'Umfang:'}
-                </span>
+          <A4PreviewViewer
+            html={previewHtml}
+            title={`Authentic GOETHE A1 PRÜFUNG Preview — ${activeExam.serialNumber}`}
+            lang={lang}
+            marginMm={settings.a4MarginMm}
+            onChangeMarginMm={(mm) => updateSettings({ a4MarginMm: mm })}
+            onDownloadPdf={() => downloadDirectPdf(activeExam, selectedScope)}
+            onPrint={() => downloadPdf(activeExam, selectedScope)}
+            onDownloadHtml={() => downloadHtml(activeExam, selectedScope)}
+            onPrevExam={examSets.length > 1 ? () => handleStepExam(-1) : undefined}
+            onNextExam={examSets.length > 1 ? () => handleStepExam(1) : undefined}
+            examCounterLabel={
+              examSets.length > 1 ? `Set ${activeExamIdx + 1}/${examSets.length}` : undefined
+            }
+            minHeightClass="min-h-0"
+            headerLeftSlot={
+              <div className="flex items-center gap-1 overflow-x-auto text-xs">
                 <button
                   type="button"
                   onClick={() => setSelectedScope('FULL_BOOKLET')}
-                  className={`rounded-md px-2.5 py-1 font-semibold transition ${
+                  className={`rounded-md px-2.5 py-1 font-semibold transition whitespace-nowrap ${
                     isFullBooklet
                       ? 'bg-blue-900 text-white'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
-                  {lang === 'en' ? 'Complete Booklet' : 'Komplettheft'}
+                  {lang === 'en' ? 'Booklet' : 'Komplettheft'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedScope('SPRECHEN')}
-                  className={`rounded-md px-2 py-1 font-semibold transition ${
+                  className={`rounded-md px-2 py-1 font-semibold transition whitespace-nowrap ${
                     selectedScope === 'SPRECHEN'
                       ? 'bg-blue-900 text-white'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
-                  GOETHE A1 PRÜFUNG
+                  Sprechen
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedScope('ANSWER_KEY')}
-                  className={`rounded-md px-2 py-1 font-semibold transition ${
+                  className={`rounded-md px-2 py-1 font-semibold transition whitespace-nowrap ${
                     selectedScope === 'ANSWER_KEY'
                       ? 'bg-emerald-700 text-white'
                       : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300'
                   }`}
                 >
-                  {lang === 'en' ? 'Answers & Rubric' : 'Antworten & Bewertung'}
+                  {lang === 'en' ? 'Answers & Rubric' : 'Antworten & Bew.'}
                 </button>
               </div>
-
-              {/* Action Buttons + Zoom */}
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-0.5 rounded-lg border border-slate-300 bg-slate-50 px-1.5 py-0.5 dark:border-slate-700 dark:bg-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(2))))}
-                    disabled={previewZoom <= 0.6}
-                    className="rounded p-1 text-slate-600 hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-700"
-                    title={lang === 'en' ? 'Zoom out' : 'Verkleinern'}
-                    aria-label="Zoom out"
-                  >
-                    <ZoomOut className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="min-w-[42px] text-center font-mono text-[11px] font-bold text-slate-800 tabular-nums dark:text-amber-300">
-                    {Math.round(previewZoom * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(2))))}
-                    disabled={previewZoom >= 1.4}
-                    className="rounded p-1 text-slate-600 hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-700"
-                    title={lang === 'en' ? 'Zoom in' : 'Vergrößern'}
-                    aria-label="Zoom in"
-                  >
-                    <ZoomIn className="h-3.5 w-3.5" />
-                  </button>
-                  {previewZoom !== 1.0 && (
-                    <button
-                      type="button"
-                      onClick={() => setPreviewZoom(1.0)}
-                      className="ml-0.5 border-l border-slate-200 pl-1.5 pr-1 text-[10px] font-bold text-slate-500 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400 dark:hover:text-white"
-                      title={lang === 'en' ? 'Reset zoom' : 'Zurücksetzen'}
-                      aria-label="Reset zoom"
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => downloadDirectPdf(examSet, selectedScope)}
-                  className="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-red-700 whitespace-nowrap"
-                  title="PDF direkt herunterladen"
-                >
-                  <FileDown className="h-3.5 w-3.5" />
-                  <span>{lang === 'en' ? 'Download PDF' : 'PDF laden'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => downloadPdf(examSet, selectedScope)}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
-                  title="A4 PDF drucken / als PDF speichern"
-                >
-                  <Printer className="h-3.5 w-3.5" />
-                  <span>{lang === 'en' ? 'Print' : 'Drucken'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => downloadHtml(examSet, selectedScope)}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
-                  title="HTML-Datei herunterladen"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>HTML</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCopyHtml}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 whitespace-nowrap"
-                  title="HTML-Code in Zwischenablage kopieren"
-                >
-                  {copiedHtml ? (
-                    <CheckCircle className="h-3.5 w-3.5 text-emerald-600" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
-                  )}
-                  <span>{copiedHtml ? (lang === 'en' ? 'Copied!' : 'Kopiert!') : 'Code'}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Embedded Iframe Previewing Authentic Typeset Document */}
-            <div className="flex-1 p-3 sm:p-5 overflow-auto flex justify-center">
-              <div className="w-full max-w-[850px] bg-white shadow-xl rounded-md border border-slate-300 dark:border-slate-700 overflow-hidden min-h-[600px] h-full">
-                <iframe
-                  ref={previewIframeRef}
-                  onLoad={applyIframeZoom}
-                  title="Authentic GOETHE A1 PRÜFUNG Preview"
-                  srcDoc={previewHtml}
-                  className="w-full h-full border-0 bg-white"
-                  sandbox="allow-same-origin allow-scripts"
-                />
-              </div>
-            </div>
-          </div>
+            }
+          />
         )}
 
         {/* Dialog Footer */}

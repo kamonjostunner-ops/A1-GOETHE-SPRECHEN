@@ -18,6 +18,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { CompactExamPreviewStrip } from '../components/A4PagePreviewCards';
 import { BatchModuleDownloadDialog } from '../components/BatchModuleDownloadDialog';
 import { DownloadExamDialog } from '../components/DownloadExamDialog';
 import { TopNavBar } from '../components/TopNavBar';
@@ -455,6 +456,15 @@ export const HomeScreen: React.FC = () => {
                     </span>
                   </div>
                 </div>
+
+                {/* Compact A4 Page Preview Cards directly on each exam set */}
+                <CompactExamPreviewStrip
+                  exam={exam}
+                  settings={settings}
+                  isExportReady={isExportReady}
+                  layout={viewMode}
+                  onOpenPreview={() => handleOpenDownload(exam, 'FULL_BOOKLET', 'PREVIEW')}
+                />
               </div>
 
               {/* Action Buttons Toolbar */}

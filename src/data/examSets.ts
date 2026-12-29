@@ -1,6 +1,8 @@
 import { ExamSet } from '../types/exam';
 import { EXAM_SETS_BATCH_2 } from './examSetsBatch2';
 import { EXAM_SETS_BATCH_3 } from './examSetsBatch3';
+import { EXAM_SETS_BATCH_4 } from './examSetsBatch4';
+import { EXAM_SETS_BATCH_5 } from './examSetsBatch5';
 
 const BASE_EXAM_SETS: ExamSet[] = [
   {
@@ -850,6 +852,8 @@ export const EXAM_SETS: ExamSet[] = [
   ...BASE_EXAM_SETS,
   ...EXAM_SETS_BATCH_2,
   ...EXAM_SETS_BATCH_3,
+  ...EXAM_SETS_BATCH_4,
+  ...EXAM_SETS_BATCH_5,
 ];
 
 export const ALL_EXAM_SETS: ExamSet[] = [...EXAM_SETS];
